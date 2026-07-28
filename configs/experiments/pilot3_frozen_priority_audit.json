@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "E0-frozen-controlled-priority-audit",
+  "task": "pick_dual_bottles",
+  "source_run_ids": [
+    "20260722_022700",
+    "20260722_032801",
+    "20260722_032802",
+    "20260722_032803",
+    "20260722_032804"
+  ],
+  "expected_state_count": 24,
+  "candidate_count": 4,
+  "priority_delay_steps": 8,
+  "event_weight": 0.1,
+  "gripper_open_threshold": 0.8,
+  "baseline_tolerance": 0.0,
+  "oracle_free": true,
+  "simulator_free": true,
+  "synthetic": true,
+  "gate_a_eligible": false
+}

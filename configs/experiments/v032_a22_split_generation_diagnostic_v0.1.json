@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "diagnostic_id": "Learned-CoWAM-v0.3.2-A22-split-generation-root-cause",
+  "authority": {
+    "plan": "project/pre_scale_gap_closure_plan_v23.md",
+    "plan_sha256": "9a007b3df121a113a60416923af193c0b71e002eadaaea38f5ae5c17fce64e3b",
+    "a17_failure": "outputs/v031_a13_xwam_uncertainty_parity_v0.1/heldout_a15_execution/a17_split_device_parity_failure.json",
+    "a17_failure_sha256": "20bed374b9ca92d88e3a2b99e6a9ed59f84e3a203893625d22525bc57592be7e",
+    "a19_freeze": "outputs/v031_a13_xwam_uncertainty_parity_v0.1/heldout_a15_execution/a19_parity_implementation_freeze_v02.json",
+    "a19_freeze_sha256": "ebec79c315877d8f2b1c031d0a601da2636cc5f403907b74defc90840465df84",
+    "t5_cross_gpu_audit": "outputs/v032_a17_root_cause_audit/t5_cross_gpu_audit.json",
+    "t5_cross_gpu_audit_sha256": "585848389757a38587ff7795deeccb2c5c84768ba34f1443b769c0811f39ed54"
+  },
+  "fixed_request": {
+    "manifest": "outputs/v032_a17_root_cause_audit/fixed_dev_request_v02.json",
+    "manifest_sha256": "24dfbc740fddc2c3c78c24240a4ef68ab67f45de6ad2548613164e549e3ab32e",
+    "arrays": "outputs/v032_a17_root_cause_audit/fixed_dev_request_v02.npz",
+    "arrays_sha256": "2e58a833c7c773f7bb514d8d163bd1aeef98c8ccfa0d0c9b7df19116a379140d",
+    "split": "development_smoke",
+    "task": "pick_dual_bottles",
+    "environment_seed": 121200,
+    "generation_seed": 20260723,
+    "maximum_generation_requests": 1
+  },
+  "device_placement": {
+    "cuda_visible_devices": [
+      5,
+      6
+    ],
+    "generation_model_and_vae": "cuda:0",
+    "text_encoder": "cuda:1",
+    "precision": "bfloat16",
+    "denoise_steps": 50,
+    "action_denoise_steps": 10,
+    "compile": false,
+    "offload": false,
+    "quantization": false
+  },
+  "instrumentation": {
+    "materializer": "scripts/analysis/materialize_xwam_development_request.py",
+    "materializer_sha256": "9165e58a1a496eef42f1d386038b17b12951664f2b82172315106be79fa4f58b",
+    "diagnostic": "scripts/analysis/diagnose_xwam_split_generation.py",
+    "diagnostic_sha256": "dd9f69af316fadc1192de8321cd9639fe9edef34c471f07db6308baac044f25d",
+    "frozen_service": "scripts/xwam/serve_cowam_xwam.py",
+    "frozen_service_sha256": "d219c17a45f7279377d69695692493b90dcb994b2a9447971bab3d25fc93481f",
+    "imports_frozen_service_without_modifying_it": true,
+    "records_text_encoder_output_finiteness": true,
+    "records_generation_model_input_and_output_finiteness_per_call": true,
+    "records_final_runner_output_finiteness": true,
+    "persists_no_candidate_pool": true,
+    "changes_no_model_tensor_or_control_value": true
+  },
+  "interpretation": {
+    "may_localize_a17_failure": true,
+    "may_authorize_split_device_scientific_runtime": false,
+    "may_access_heldout": false,
+    "may_change_a19_or_a20": false,
+    "may_change_weights_precision_thresholds_or_gates": false,
+    "may_trigger_another_split_variant": false
+  },
+  "broad_discovery": false,
+  "frozen_before_generation": true
+}

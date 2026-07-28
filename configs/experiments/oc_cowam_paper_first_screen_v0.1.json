@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "OC-CoWAM-paper-first-intervention-screen-v0.1",
+  "source_protocol": "outputs/oc_cowam_mainline_v0.1/protocol.json",
+  "source_protocol_sha256": "6aea8e750c3742c0ccb18840012d16c8a346838c938ae8aec9e03dfa2e265c47",
+  "adoption_parity": "outputs/oc_cowam_mainline_v0.1/adoption_parity.json",
+  "adoption_parity_sha256": "96fd6c6c293626f39b718ee37a6bb6b6b03fbfd06c64a410dc68c38f40ee8b40",
+  "runtime_stop_audit": "outputs/oc_cowam_mainline_v0.1/unbounded_oracle_runtime_stop_audit.json",
+  "runtime_stop_audit_sha256": "ed385a34f0af6217b6d64a163ff210f56aea91410bdfd0c475dae7c325d2fdd1",
+  "method_branch": "xwam_oc_cowam",
+  "development_tasks": [
+    "lift_pot",
+    "pick_dual_bottles",
+    "stack_bowls_two",
+    "place_can_basket",
+    "put_bottles_dustbin",
+    "stack_bowls_three"
+  ],
+  "verifier_heldout_tasks": [
+    "scan_object",
+    "hanging_mug"
+  ],
+  "screen": {
+    "count_per_task": 4,
+    "seed_start_by_task": {
+      "lift_pot": 280000,
+      "pick_dual_bottles": 281000,
+      "stack_bowls_two": 282000,
+      "place_can_basket": 283000,
+      "put_bottles_dustbin": 284000,
+      "stack_bowls_three": 285000,
+      "scan_object": 286000,
+      "hanging_mug": 287000
+    },
+    "replan_index": 0,
+    "simulator_actions_executed": 0,
+    "oracle_accessed": false,
+    "persist_candidate_pool": true,
+    "persist_learned_scores": true,
+    "persist_cross_modal_scores": true,
+    "save_initial_multicamera_pngs": true
+  },
+  "trigger": {
+    "definition": "selected_candidate_id != baseline_candidate_id",
+    "selection_finalized_before_oracle": true,
+    "outcome_independent": true,
+    "seed_replacement_allowed": false
+  },
+  "confirmation": {
+    "only_triggered_assignments_plus_fixed_controls": true,
+    "oracle_label_candidate_pool_once": true,
+    "reuse_persisted_pool_across_selectors": true,
+    "maximum_triggered_assignments": 8,
+    "maximum_full_closed_loop_assignments": 4,
+    "hard_wall_seconds_per_case": 1800,
+    "selectors": [
+      "xwam_top1",
+      "xwam_static_collision",
+      "xwam_current_action",
+      "xwam_future_consensus",
+      "xwam_cowam",
+      "xwam_oc_cowam",
+      "xwam_oracle"
+    ]
+  },
+  "paper_claim_boundary": {
+    "primary": "selective intervention efficiency and rescue retention conditional on candidate-pool opportunity",
+    "overall_task_success_superiority_allowed": false,
+    "task_generalization_allowed": false,
+    "development_only_wording_required": true
+  },
+  "heldout_access_allowed": false
+}

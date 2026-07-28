@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1.0",
+  "diagnostic_id": "Learned-CoWAM-v0.3.1-A6-contrastive-future-v0.1",
+  "authority": "project/pre_scale_gap_closure_plan_v8.md",
+  "authority_sha256": "19ff5d89483b9f5dd2468b2cf4a4cdcbcfacad763a7f6e179a11d8e8ef52ce40",
+  "frozen_before_implementation_and_outcomes": true,
+  "claim_eligible": false,
+  "heldout_accessed": false,
+  "dataset_config": "outputs/v031_partial_pipeline_smoke_20260723/collection_config.json",
+  "dataset_config_sha256": "522ea2c8757afc5f5f68ccc04a2af0a538db5493c0daf5262558d28bb4c86da3",
+  "diagnostic_seed": 20260723,
+  "replication_seeds": [20260724, 20260725],
+  "model": {
+    "future_action_residual_weight": 0.25,
+    "independent_baseline_action_adapters": true
+  },
+  "training": {
+    "future_contrastive_weight": 0.5,
+    "future_contrastive_margin": 0.25,
+    "contrastive_events": ["coordination_failure", "task_success"],
+    "permutation": "cyclic_shift_with_maximum_primary_event_disagreement",
+    "permutation_tie_break": "smallest_positive_shift"
+  },
+  "diagnostic_gate": {
+    "require_positive_learned_minus_current_auprc_each_source": true,
+    "minimum_mean_future_shuffle_drop_exclusive": 0.010588085741865502,
+    "minimum_mean_no_future_drop_exclusive": 0.22719788752216066,
+    "require_zero_selector_harm_each_source": true,
+    "minimum_current_action_auprc_by_source": {
+      "structured": 0.6163343198131902,
+      "xwam": 0.82
+    }
+  },
+  "replication_gate": {
+    "require_positive_three_seed_mean_gain_each_source": true,
+    "require_zero_selector_harm_every_seed_source": true,
+    "grid_or_objective_expansion_after_outcomes": false
+  }
+}

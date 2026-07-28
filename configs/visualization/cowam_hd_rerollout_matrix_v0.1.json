@@ -1,0 +1,135 @@
+{
+  "schema_version": "0.1.0",
+  "matrix_id": "CoWAM-paper-HD-rerollout-matrix-v0.1",
+  "selection_frozen_at": "2026-07-27",
+  "selection_rule": "all E11 RGB-D rescues plus diverse false/harm contrasts; all currently complete E14 positive synchronization/role/shared-release choices plus collision control",
+  "case_count": 18,
+  "cases": [
+    {
+      "case_id": "e11_rgbd_rescue_pick_884003",
+      "claim_group": "e11_rgbd_rescue",
+      "evidence_status": "CONFIRMED_BOUNDED",
+      "execution_steps": 16,
+      "source_report": "runs/oc_cowam_stratified_formal_v0.3/pick_dual_bottles__seed-884003/metrics.json"
+    },
+    {
+      "case_id": "e11_rgbd_rescue_pick_884005",
+      "claim_group": "e11_rgbd_rescue",
+      "evidence_status": "CONFIRMED_BOUNDED",
+      "execution_steps": 16,
+      "source_report": "runs/oc_cowam_stratified_formal_v0.3/pick_dual_bottles__seed-884005/metrics.json"
+    },
+    {
+      "case_id": "e11_rgbd_rescue_place_885028",
+      "claim_group": "e11_rgbd_rescue",
+      "evidence_status": "CONFIRMED_BOUNDED",
+      "execution_steps": 16,
+      "source_report": "runs/oc_cowam_stratified_formal_v0.3/place_can_basket__seed-885028/metrics.json"
+    },
+    {
+      "case_id": "e11_selectivity_pick_884001",
+      "claim_group": "e11_selectivity",
+      "evidence_status": "CONFIRMED_BOUNDED",
+      "execution_steps": 16,
+      "source_report": "runs/oc_cowam_stratified_formal_v0.3/pick_dual_bottles__seed-884001/metrics.json"
+    },
+    {
+      "case_id": "e11_selectivity_pick_884010",
+      "claim_group": "e11_selectivity",
+      "evidence_status": "CONFIRMED_BOUNDED",
+      "execution_steps": 16,
+      "source_report": "runs/oc_cowam_stratified_formal_v0.3/pick_dual_bottles__seed-884010/metrics.json"
+    },
+    {
+      "case_id": "e11_selectivity_place_885000",
+      "claim_group": "e11_selectivity",
+      "evidence_status": "CONFIRMED_BOUNDED",
+      "execution_steps": 16,
+      "source_report": "runs/oc_cowam_stratified_formal_v0.3/place_can_basket__seed-885000/metrics.json"
+    },
+    {
+      "case_id": "e14_sync_lift_883107",
+      "claim_group": "e14_synchronization",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/synchronization_delay__lift_pot__seed-883107/metrics.json"
+    },
+    {
+      "case_id": "e14_sync_lift_883109",
+      "claim_group": "e14_synchronization",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/synchronization_delay__lift_pot__seed-883109/metrics.json"
+    },
+    {
+      "case_id": "e14_sync_lift_883111",
+      "claim_group": "e14_synchronization",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/synchronization_delay__lift_pot__seed-883111/metrics.json"
+    },
+    {
+      "case_id": "e14_role_pick_884101",
+      "claim_group": "e14_role",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/role_swap__pick_dual_bottles__seed-884101/metrics.json"
+    },
+    {
+      "case_id": "e14_role_pick_884103",
+      "claim_group": "e14_role",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/role_swap__pick_dual_bottles__seed-884103/metrics.json"
+    },
+    {
+      "case_id": "e14_role_pick_884107",
+      "claim_group": "e14_role",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/role_swap__pick_dual_bottles__seed-884107/metrics.json"
+    },
+    {
+      "case_id": "e14_role_pick_884109",
+      "claim_group": "e14_role",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/role_swap__pick_dual_bottles__seed-884109/metrics.json"
+    },
+    {
+      "case_id": "e14_role_pick_884111",
+      "claim_group": "e14_role",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/role_swap__pick_dual_bottles__seed-884111/metrics.json"
+    },
+    {
+      "case_id": "e14_release_lift_883107",
+      "claim_group": "e14_shared_release",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/shared_object_release__lift_pot__seed-883107/metrics.json"
+    },
+    {
+      "case_id": "e14_release_lift_883109",
+      "claim_group": "e14_shared_release",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/shared_object_release__lift_pot__seed-883109/metrics.json"
+    },
+    {
+      "case_id": "e14_release_lift_883111",
+      "claim_group": "e14_shared_release",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/shared_object_release__lift_pot__seed-883111/metrics.json"
+    },
+    {
+      "case_id": "e14_collision_control_pick_884101",
+      "claim_group": "e14_collision_control",
+      "evidence_status": "E14_PENDING_AGGREGATE",
+      "execution_steps": 24,
+      "source_report": "runs/cowam_coordination_validity_e14_v0.1/collision_convergence__pick_dual_bottles__seed-884101/metrics.json"
+    }
+  ]
+}

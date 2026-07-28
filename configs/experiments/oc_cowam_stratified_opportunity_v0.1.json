@@ -1,0 +1,148 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "OC-CoWAM-opportunity-stratified-controlled-v0.1",
+  "evidence_scope": "controlled_correspondence_and_selective_intervention",
+  "source_protocol": "outputs/oc_cowam_phase_map_v0.1/protocol.json",
+  "method_branch": "xwam_oc_cowam",
+  "protocol_status": "preflight_frozen_before_oracle",
+  "planner": "mplib_RRT",
+  "preflight_amendments": [
+    {
+      "amendment_id": "E11-P1-planner-parity",
+      "timing": "before_any_e11_oracle_evaluation",
+      "change": "freeze planner to mplib_RRT",
+      "reason": "match the previously validated expert-boundary feasibility path",
+      "failed_attempts_retained": true
+    }
+  ],
+  "tasks": [
+    "lift_pot",
+    "pick_dual_bottles",
+    "place_can_basket"
+  ],
+  "preflight_assignments": [
+    {
+      "task": "pick_dual_bottles",
+      "seed": 479698,
+      "decision_index": 5
+    },
+    {
+      "task": "place_can_basket",
+      "seed": 750892,
+      "decision_index": 10
+    }
+  ],
+  "formal_seed_search": {
+    "seed_start_by_task": {
+      "lift_pot": 880000,
+      "pick_dual_bottles": 881000,
+      "place_can_basket": 882000
+    },
+    "required_expert_successes_per_task": 10,
+    "maximum_attempts_per_task": 100,
+    "eligibility": "expert planner and task success only",
+    "forbidden_for_eligibility": [
+      "xwam_candidates",
+      "oc_scores",
+      "oracle_candidate_labels"
+    ]
+  },
+  "decision_index_by_task": {
+    "lift_pot": 4,
+    "pick_dual_bottles": 5,
+    "place_can_basket": 10
+  },
+  "controlled_pool": {
+    "natural_candidate_count": 4,
+    "stress_candidate_count": 1,
+    "source_natural_index": 0,
+    "stress_index": 4,
+    "release_step": 0,
+    "release_target": 1.0,
+    "release_arms": [
+      "left",
+      "right"
+    ],
+    "future_transform": "reverse_time_rgb_depth_proprio",
+    "positive_baseline_index": 4,
+    "negative_baseline_index": 0,
+    "construction_uses_oracle": false
+  },
+  "strata": [
+    "opportunity_positive",
+    "opportunity_negative"
+  ],
+  "baselines": [
+    "always_abstain",
+    "policy_top1",
+    "static_collision",
+    "current_action",
+    "future_consensus",
+    "cowam",
+    "oracle"
+  ],
+  "ablations": [
+    "pairing_shuffle",
+    "action_only",
+    "future_only",
+    "rgb_only",
+    "rgb_depth",
+    "no_utility_floor",
+    "no_intervention_margin",
+    "no_risk_ucb"
+  ],
+  "selection_order": [
+    "construct_fixed_pool_without_oracle",
+    "freeze_all_method_and_ablation_selections",
+    "run_one_shared_oracle_batch",
+    "audit_positive_and_negative_strata"
+  ],
+  "acceptance": {
+    "minimum_complete_task_seed_clusters": 30,
+    "minimum_tasks": 3,
+    "minimum_positive_opportunity_rate": 0.7,
+    "minimum_oc_positive_rescue_recall": 0.75,
+    "maximum_oc_negative_false_intervention_rate": 0.1,
+    "maximum_oc_harmful_intervention_rate": 0.05,
+    "minimum_no_effect_reduction_vs_future_consensus": 0.5,
+    "minimum_positive_tasks": 3,
+    "minimum_positive_clusters": 10,
+    "significance_alpha": 0.05,
+    "state_restore_tolerance": 0.000001,
+    "maximum_candidate_execution_failure_rate": 0.05
+  },
+  "statistics": {
+    "cluster_unit": "task_seed_expert_boundary",
+    "paired_success_test": "exact_mcnemar",
+    "intervention_direction_test": "exact_two_sided_cluster_sign",
+    "bootstrap_samples": 20000,
+    "bootstrap_seed": 20260726,
+    "confidence_level": 0.95
+  },
+  "visualization": {
+    "source_resolution": [
+      640,
+      480
+    ],
+    "composite_resolution": [
+      1280,
+      960
+    ],
+    "fps": 10,
+    "codec": "libx264",
+    "crf": 16,
+    "paper_rescue_grid": "cross_double_8x2",
+    "paper_task_process": "single_column_3x2",
+    "paper_risk_coverage": "single_column",
+    "flat_review_directory": true,
+    "retain_single_frames": true
+  },
+  "claim_boundary": {
+    "controlled_evidence_only": true,
+    "natural_task_success_claim_allowed": false,
+    "correspondence_detection_claim_allowed_if_gates_pass": true,
+    "selective_intervention_claim_allowed_if_gates_pass": true,
+    "report_full_denominator": true,
+    "retain_failed_expert_and_candidate_attempts": true
+  }
+}

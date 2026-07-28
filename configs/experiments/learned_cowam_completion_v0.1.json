@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "Learned-CoWAM-completion-evidence",
+  "aggregation_revision": "efeeba9",
+  "source_revision_policy": "use each run's immutable meta.json revision and dirty-state record",
+  "natural_closed_loop": {
+    "task": "pick_dual_bottles",
+    "expected_seeds": [100005, 100006, 100007, 100008],
+    "reports": [
+      "runs/20260722_153717__learned-cowam-natural-closed-loop-pick-dual-bottles-seed100005/metrics.json",
+      "runs/20260722_153717__learned-cowam-natural-closed-loop-pick-dual-bottles-seed100006/metrics.json",
+      "runs/20260722_153718__learned-cowam-natural-closed-loop-pick-dual-bottles-seed100007/metrics.json",
+      "runs/20260722_153718__learned-cowam-natural-closed-loop-pick-dual-bottles-seed100008/metrics.json"
+    ]
+  },
+  "controlled_closed_loop": {
+    "task": "handover_block",
+    "evidence_scope": "structured_synthetic_stress_only",
+    "expected_seeds": [100006, 100007, 100008, 100009],
+    "reports": [
+      "runs/20260722_153547__learned-cowam-controlled-boundary-unseen-seed100006-clean/metrics.json",
+      "runs/20260722_154423__learned-cowam-controlled-boundary-unseen-seed100007-clean/metrics.json",
+      "runs/20260722_153158__learned-cowam-controlled-boundary-unseen-seed100008-final/metrics.json",
+      "runs/20260722_153603__learned-cowam-controlled-boundary-unseen-seed100009-final/metrics.json"
+    ],
+    "excluded_environment_feasibility_reports": [
+      "runs/20260722_150446__learned-cowam-controlled-boundary-smoke-seed100005-scalarfix-retry/metrics.json",
+      "runs/20260722_152904__handover-block-expert-feasibility-seed100005-retry/metrics.json"
+    ]
+  },
+  "offline_evaluation_reports": [
+    "runs/20260722_084356__learned-cowam-v0-2-heldout-calibrated-seed20260722/metrics.json",
+    "runs/20260722_084357__learned-cowam-v0-2-heldout-calibrated-seed20260723/metrics.json",
+    "runs/20260722_084357__learned-cowam-v0-2-heldout-calibrated-seed20260724/metrics.json"
+  ],
+  "acceptance": {
+    "formal_run_contract_required": true,
+    "natural_harm_count_max": 0,
+    "natural_selected_invalid_count_max": 0,
+    "controlled_rescue_required_per_evaluable_seed": true,
+    "natural_success_improvement_required_for_implementation_completion": false,
+    "natural_success_improvement_requires_separate_statistical_support": true
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": "0.1.0",
+  "screen_id": "cowam-v03-reserve-extension-screen-20260723",
+  "authority": "project/pre_scale_gap_closure_plan_v4.md",
+  "selection_frozen_before_outcomes": true,
+  "source_registry_sha256": "b63d145b8b4215293404d47de87cebc99eece06748e876f2054f3379dc16f350",
+  "seed_formula": "123000 + 100 * zero_based_reserve_index + offset_0_to_2",
+  "tasks": [
+    {
+      "reserve_order": 1,
+      "task": "grab_roller",
+      "family": "simultaneous_shared_object",
+      "instruction": "Use both arms to grasp the roller at opposite ends and lift it together.",
+      "seeds": [123000, 123001, 123002]
+    },
+    {
+      "reserve_order": 2,
+      "task": "pick_diverse_bottles",
+      "family": "parallel_dual_object",
+      "instruction": "Use both arms to pick up the two different bottles and place them at their targets.",
+      "seeds": [123100, 123101, 123102]
+    },
+    {
+      "reserve_order": 3,
+      "task": "scan_object",
+      "family": "complementary_tool_object",
+      "instruction": "Hold the object with one arm and align the scanner with it using the other arm.",
+      "seeds": [123200, 123201, 123202]
+    },
+    {
+      "reserve_order": 4,
+      "task": "put_object_cabinet",
+      "family": "complementary_articulation_placement",
+      "instruction": "Use one arm to open the cabinet drawer and the other to place the object inside.",
+      "seeds": [123300, 123301, 123302]
+    },
+    {
+      "reserve_order": 5,
+      "task": "hanging_mug",
+      "family": "sequential_handover_placement",
+      "instruction": "Transfer the mug between arms and hang it on the rack.",
+      "seeds": [123400, 123401, 123402]
+    },
+    {
+      "reserve_order": 6,
+      "task": "dump_bin_bigbin",
+      "family": "conditional_handover_pouring",
+      "instruction": "Use both arms when needed to transfer and pour the small bin into the large bin.",
+      "seeds": [123500, 123501, 123502]
+    }
+  ],
+  "promotion_rule": {
+    "required_replacements": 3,
+    "minimum_expert_successes": 1,
+    "required_attempts_per_task": 3,
+    "require_meaningful_dual_arm_roles": true,
+    "minimum_arm_motion_m": 0.02,
+    "require_four_camera_visibility": true,
+    "require_versioned_progress_and_coordination_contract": true,
+    "run_all_registered_attempts": true,
+    "forbidden_selection_signals": [
+      "policy_success",
+      "cowam_success",
+      "oracle_opportunity",
+      "desired_effect_size"
+    ]
+  }
+}

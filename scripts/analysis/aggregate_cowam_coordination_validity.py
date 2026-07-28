@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Aggregate pre-registered E12 coordination-validity evidence."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from scipy.stats import binomtest
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runs-root", type=Path, required=True)
+    parser.add_argument("--protocol", type=Path, required=True)
+    parser.add_argument("--matrix", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--markdown", type=Path, required=True)
+    args = parser.parse_args()
+    protocol = json.loads(args.protocol.read_text(encoding="utf-8"))
+    matrix = json.loads(args.matrix.read_text(encoding="utf-8"))
+    rows = []
+    missing = []
+    for assignment in matrix["assignments"]:
+        family = assignment["stress_family"]
+        task = assignment["task"]
+        seed = int(assignment["seed"])
+        report_path = (
+            args.runs_root / f"{family}__{task}__seed-{seed}" / "metrics.json"
+        )
+        if not report_path.is_file():
+            missing.append(str(report_path))
+            continue
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        evaluation = report.get("full_evaluation")
+        if not evaluation:
+            missing.append(str(report_path))
+            continue
+        positive = {
+            row["method"]: row
+            for row in evaluation["rows"]
+            if row["stratum"] == "opportunity_positive"
+        }
+        negative = {
+            row["method"]: row
+            for row in evaluation["rows"]
+            if row["stratum"] == "opportunity_negative"
+        }
+        target = assignment["target_failure_mode"]
+        baseline_failures = positive["always_abstain"]["baseline"]["failure_modes"]
+        rows.append(
+            {
+                **assignment,
+                "report": str(report_path),
+                "case_ok": bool(report.get("ok")),
+                "target_failure_induced": target in baseline_failures,
+                "stress_coordination_invalid": not bool(
+                    positive["always_abstain"]["baseline"]["coordination_valid"]
+                ),
+                "positive": positive,
+                "negative": negative,
+            }
+        )
+
+    by_family: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in rows:
+        by_family[row["stress_family"]].append(row)
+    family_summary = {}
+    for family, family_rows in by_family.items():
+        family_summary[family] = {
+            "complete": len(family_rows),
+            "target_failure_induced": sum(
+                row["target_failure_induced"] for row in family_rows
+            ),
+            "target_failure_induction_rate": sum(
+                row["target_failure_induced"] for row in family_rows
+            )
+            / len(family_rows),
+            "stress_invalid_rate": sum(
+                row["stress_coordination_invalid"] for row in family_rows
+            )
+            / len(family_rows),
+            "oc_rescue_rate": sum(
+                row["positive"]["oc_cowam"]["rescue"] for row in family_rows
+            )
+            / len(family_rows),
+        }
+
+    methods = sorted(
+        {
+            method
+            for row in rows
+            for method in row["positive"]
+            if method != "oracle"
+        }
+    )
+    method_summary = {}
+    for method in methods:
+        method_summary[method] = {
+            "positive_rescues": sum(
+                bool(row["positive"][method]["rescue"]) for row in rows
+            ),
+            "positive_rescue_rate": sum(
+                bool(row["positive"][method]["rescue"]) for row in rows
+            )
+            / len(rows)
+            if rows
+            else 0.0,
+            "negative_false_interventions": sum(
+                bool(row["negative"][method]["false_intervention"]) for row in rows
+            ),
+            "negative_harmful_interventions": sum(
+                bool(row["negative"][method]["harmful_intervention"]) for row in rows
+            ),
+        }
+    competitors = [method for method in methods if method != "oc_cowam"]
+    strongest = max(
+        competitors,
+        key=lambda method: method_summary[method]["positive_rescues"],
+        default=None,
+    )
+    discordant_oc = discordant_baseline = 0
+    if strongest is not None:
+        for row in rows:
+            oc = bool(row["positive"]["oc_cowam"]["rescue"])
+            baseline = bool(row["positive"][strongest]["rescue"])
+            discordant_oc += oc and not baseline
+            discordant_baseline += baseline and not oc
+    discordant_total = discordant_oc + discordant_baseline
+    pvalue = (
+        float(
+            binomtest(
+                min(discordant_oc, discordant_baseline),
+                discordant_total,
+                0.5,
+                alternative="two-sided",
+            ).pvalue
+        )
+        if discordant_total
+        else 1.0
+    )
+    acceptance = protocol["acceptance"]
+    primary = [
+        family
+        for family in protocol["stress_families"]
+        if family != "collision_convergence"
+    ]
+    induced_primary = sum(
+        family in family_summary
+        and family_summary[family]["target_failure_induction_rate"]
+        >= acceptance["minimum_target_failure_induction_rate_per_primary_family"]
+        for family in primary
+    )
+    oc = method_summary.get("oc_cowam", {})
+    denominator = len(rows) or 1
+    best_rate = (
+        method_summary[strongest]["positive_rescue_rate"] if strongest else 0.0
+    )
+    gates = {
+        "minimum_complete": len(rows)
+        >= acceptance["minimum_complete_task_seed_clusters"],
+        "minimum_primary_families_induced": induced_primary
+        >= acceptance["minimum_primary_families_induced"],
+        "oc_rescue_recall": oc.get("positive_rescue_rate", 0.0)
+        >= acceptance["minimum_oc_positive_rescue_recall"],
+        "oc_false_intervention": oc.get("negative_false_interventions", 0)
+        / denominator
+        <= acceptance["maximum_oc_negative_false_intervention_rate"],
+        "oc_harmful_intervention": oc.get("negative_harmful_interventions", 0)
+        / denominator
+        <= acceptance["maximum_oc_harmful_intervention_rate"],
+        "gain_vs_strongest_baseline": oc.get("positive_rescue_rate", 0.0) - best_rate
+        >= acceptance["minimum_pairwise_gain_vs_best_non_oracle_baseline"],
+        "paired_significance": pvalue <= acceptance["significance_alpha"],
+    }
+    result = {
+        "schema_version": "0.1.0",
+        "experiment_id": protocol["experiment_id"],
+        "expected_cases": matrix["assignment_count"],
+        "complete_scientific_cases": len(rows),
+        "missing_cases": missing,
+        "family_summary": family_summary,
+        "method_summary": method_summary,
+        "strongest_non_oracle_baseline": strongest,
+        "mcnemar": {
+            "oc_only": discordant_oc,
+            "baseline_only": discordant_baseline,
+            "pvalue": pvalue,
+        },
+        "gates": gates,
+        "claim_pass": all(gates.values()),
+    }
+    _write_json(args.output, result)
+    lines = [
+        "# E12 Coordination-Validity Aggregate",
+        "",
+        f"- Complete: {len(rows)}/{matrix['assignment_count']}",
+        f"- Claim pass: `{result['claim_pass']}`",
+        f"- Strongest non-Oracle baseline: `{strongest}`",
+        f"- Exact McNemar p: `{pvalue:.6g}`",
+        "",
+        "## Families",
+        "",
+        "| Family | Complete | Target induction | Stress invalid | OC rescue |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for family in protocol["stress_families"]:
+        summary = family_summary.get(family)
+        if summary is None:
+            lines.append(f"| {family} | 0 | n/a | n/a | n/a |")
+        else:
+            lines.append(
+                f"| {family} | {summary['complete']} | "
+                f"{summary['target_failure_induction_rate']:.1%} | "
+                f"{summary['stress_invalid_rate']:.1%} | "
+                f"{summary['oc_rescue_rate']:.1%} |"
+            )
+    lines.extend(["", "## Gates", ""])
+    lines.extend(f"- {name}: `{passed}`" for name, passed in gates.items())
+    args.markdown.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

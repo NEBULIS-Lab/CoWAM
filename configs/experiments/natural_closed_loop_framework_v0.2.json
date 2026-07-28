@@ -1,0 +1,96 @@
+{
+  "schema_version": "0.2.0",
+  "framework_id": "Learned-CoWAM-natural-expansion-v0.2",
+  "framework_status": "pre-freeze-validation",
+  "tasks": ["handover_block", "lift_pot", "pick_dual_bottles"],
+  "seed_protocol": {
+    "smoke": {
+      "seeds_by_task": {
+        "handover_block": [120001],
+        "lift_pot": [120002],
+        "pick_dual_bottles": [120003]
+      }
+    },
+    "discovery": {
+      "count_per_task": 50,
+      "seed_start_by_task": {
+        "handover_block": 220000,
+        "lift_pot": 221000,
+        "pick_dual_bottles": 222000
+      }
+    },
+    "evaluation": {
+      "count_per_task": 100,
+      "seed_start_by_task": {
+        "handover_block": 230000,
+        "lift_pot": 231000,
+        "pick_dual_bottles": 232000
+      }
+    }
+  },
+  "proposal": {
+    "strategy": "natural-plus-event-phase-maximin",
+    "protocol_version": "0.2.0",
+    "natural_draw_count": 4,
+    "selected_candidate_count": 8,
+    "natural_quota": 3,
+    "base_candidate_seed": 0,
+    "event_offsets": [-4, 4],
+    "phase_offsets": [-2, 2],
+    "event_weight": 0.5,
+    "gripper_open_threshold": 0.8,
+    "oracle_free": true,
+    "natural_fastwam_only": false
+  },
+  "branches": [
+    "fastwam_top1",
+    "current_only",
+    "learned_future",
+    "oracle"
+  ],
+  "runtime": {
+    "action_horizon": 32,
+    "replan_steps": 16,
+    "num_inference_steps": 10,
+    "max_branch_steps_by_split": {
+      "smoke": 24,
+      "discovery": 160,
+      "evaluation": 160
+    },
+    "max_consecutive_fallbacks": 3,
+    "state_tolerance": 0.000001,
+    "video_fps": 10,
+    "persist_oracle_futures_by_split": {
+      "smoke": true,
+      "discovery": false,
+      "evaluation": false
+    }
+  },
+  "selector": {
+    "max_coordination_risk": 0.5,
+    "max_uncertainty": 0.35,
+    "max_subfailure_probability": 0.5,
+    "minimum_intervention_margin": 0.05,
+    "fallback_wait_steps": 1
+  },
+  "scale_gate": {
+    "minimum_discovery_seeds_per_task": 50,
+    "minimum_task_count": 3,
+    "target_event_support_rate": 0.25,
+    "minimum_oracle_opportunity_count": 10,
+    "minimum_oracle_opportunity_rate": 0.05,
+    "maximum_harm_rate": 0.02,
+    "require_zero_split_overlap": true,
+    "controlled_evidence_eligible": false
+  },
+  "framework_acceptance": {
+    "require_all_smoke_tasks": true,
+    "require_all_branches": true,
+    "require_first_pool_identity": true,
+    "require_non_oracle_selection_before_audit": true,
+    "require_state_restore_tolerance": true,
+    "require_direct_branch_media": true,
+    "require_artifact_contract": true,
+    "minimum_smoke_replans_per_branch": 2
+  }
+}

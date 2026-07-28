@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "screen_id": "cowam-v03-reserve-promotion-screen-20260723",
+  "authority": "project/pre_scale_gap_closure_plan_v3.md",
+  "selection_frozen_before_outcomes": true,
+  "seed_formula": "122000 + 100 * zero_based_reserve_index + offset_0_to_2",
+  "tasks": [
+    {
+      "reserve_order": 1,
+      "task": "place_burger_fries",
+      "family": "parallel_dual_object",
+      "instruction": "Place the hamburger and french fries onto the tray using both arms.",
+      "seeds": [122000, 122001, 122002]
+    },
+    {
+      "reserve_order": 2,
+      "task": "place_bread_skillet",
+      "family": "paired_object_placement",
+      "instruction": "Use both arms to place the bread into the skillet.",
+      "seeds": [122100, 122101, 122102]
+    },
+    {
+      "reserve_order": 3,
+      "task": "place_can_basket",
+      "family": "supported_receptacle",
+      "instruction": "Place the can into the basket while using the other arm to support the basket.",
+      "seeds": [122200, 122201, 122202]
+    },
+    {
+      "reserve_order": 4,
+      "task": "put_bottles_dustbin",
+      "family": "handover_shared_receptacle",
+      "instruction": "Use both arms to put the bottles into the dustbin.",
+      "seeds": [122300, 122301, 122302]
+    },
+    {
+      "reserve_order": 5,
+      "task": "place_bread_basket",
+      "family": "shared_receptacle",
+      "instruction": "Use both arms to place both pieces of bread into the basket.",
+      "seeds": [122400, 122401, 122402]
+    },
+    {
+      "reserve_order": 6,
+      "task": "place_object_basket",
+      "family": "supported_receptacle",
+      "instruction": "Place the object into the basket while using the other arm to support the basket.",
+      "seeds": [122500, 122501, 122502]
+    },
+    {
+      "reserve_order": 7,
+      "task": "stack_bowls_three",
+      "family": "sequential_stack",
+      "instruction": "Use both arms as needed to stack all three bowls.",
+      "seeds": [122600, 122601, 122602]
+    },
+    {
+      "reserve_order": 8,
+      "task": "stack_blocks_three",
+      "family": "sequential_stack",
+      "instruction": "Use both arms as needed to stack all three blocks.",
+      "seeds": [122700, 122701, 122702]
+    },
+    {
+      "reserve_order": 9,
+      "task": "blocks_ranking_rgb",
+      "family": "ordered_multi_object",
+      "instruction": "Use both arms as needed to arrange the blocks in red, green, blue order.",
+      "seeds": [122800, 122801, 122802]
+    },
+    {
+      "reserve_order": 10,
+      "task": "blocks_ranking_size",
+      "family": "ordered_multi_object",
+      "instruction": "Use both arms as needed to arrange the blocks in increasing size order.",
+      "seeds": [122900, 122901, 122902]
+    }
+  ],
+  "promotion_rule": {
+    "required_replacements": 5,
+    "minimum_expert_successes": 1,
+    "required_attempts_per_task": 3,
+    "require_meaningful_dual_arm_roles": true,
+    "require_four_camera_visibility": true,
+    "require_versioned_progress_and_coordination_contract": true,
+    "forbidden_selection_signals": [
+      "policy_success",
+      "cowam_success",
+      "oracle_opportunity",
+      "desired_effect_size"
+    ]
+  }
+}

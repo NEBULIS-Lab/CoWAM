@@ -1,0 +1,32 @@
+{
+  "schema_version": "0.3.0",
+  "experiment_id": "CoWAM-coordination-validity-E14-v0.1",
+  "assignment_count": 24,
+  "selection_policy": "fresh_heldout_seeds_frozen_before_e14_oracle",
+  "assignments": [
+    {"stress_family": "synchronization_delay", "target_failure_mode": "synchronization", "task": "lift_pot", "seed": 883101, "decision_index": 4},
+    {"stress_family": "synchronization_delay", "target_failure_mode": "synchronization", "task": "lift_pot", "seed": 883103, "decision_index": 4},
+    {"stress_family": "synchronization_delay", "target_failure_mode": "synchronization", "task": "lift_pot", "seed": 883105, "decision_index": 4},
+    {"stress_family": "synchronization_delay", "target_failure_mode": "synchronization", "task": "lift_pot", "seed": 883107, "decision_index": 4},
+    {"stress_family": "synchronization_delay", "target_failure_mode": "synchronization", "task": "lift_pot", "seed": 883109, "decision_index": 4},
+    {"stress_family": "synchronization_delay", "target_failure_mode": "synchronization", "task": "lift_pot", "seed": 883111, "decision_index": 4},
+    {"stress_family": "role_swap", "target_failure_mode": "role_compatibility", "task": "pick_dual_bottles", "seed": 884101, "decision_index": 2},
+    {"stress_family": "role_swap", "target_failure_mode": "role_compatibility", "task": "pick_dual_bottles", "seed": 884103, "decision_index": 2},
+    {"stress_family": "role_swap", "target_failure_mode": "role_compatibility", "task": "pick_dual_bottles", "seed": 884105, "decision_index": 2},
+    {"stress_family": "role_swap", "target_failure_mode": "role_compatibility", "task": "pick_dual_bottles", "seed": 884107, "decision_index": 2},
+    {"stress_family": "role_swap", "target_failure_mode": "role_compatibility", "task": "pick_dual_bottles", "seed": 884109, "decision_index": 2},
+    {"stress_family": "role_swap", "target_failure_mode": "role_compatibility", "task": "pick_dual_bottles", "seed": 884111, "decision_index": 2},
+    {"stress_family": "shared_object_release", "target_failure_mode": "object_consistency", "task": "lift_pot", "seed": 883101, "decision_index": 4},
+    {"stress_family": "shared_object_release", "target_failure_mode": "object_consistency", "task": "lift_pot", "seed": 883103, "decision_index": 4},
+    {"stress_family": "shared_object_release", "target_failure_mode": "object_consistency", "task": "lift_pot", "seed": 883105, "decision_index": 4},
+    {"stress_family": "shared_object_release", "target_failure_mode": "object_consistency", "task": "lift_pot", "seed": 883107, "decision_index": 4},
+    {"stress_family": "shared_object_release", "target_failure_mode": "object_consistency", "task": "lift_pot", "seed": 883109, "decision_index": 4},
+    {"stress_family": "shared_object_release", "target_failure_mode": "object_consistency", "task": "lift_pot", "seed": 883111, "decision_index": 4},
+    {"stress_family": "collision_convergence", "target_failure_mode": "collision", "task": "lift_pot", "seed": 883101, "decision_index": 4},
+    {"stress_family": "collision_convergence", "target_failure_mode": "collision", "task": "lift_pot", "seed": 883105, "decision_index": 4},
+    {"stress_family": "collision_convergence", "target_failure_mode": "collision", "task": "lift_pot", "seed": 883109, "decision_index": 4},
+    {"stress_family": "collision_convergence", "target_failure_mode": "collision", "task": "pick_dual_bottles", "seed": 884101, "decision_index": 2},
+    {"stress_family": "collision_convergence", "target_failure_mode": "collision", "task": "pick_dual_bottles", "seed": 884105, "decision_index": 2},
+    {"stress_family": "collision_convergence", "target_failure_mode": "collision", "task": "pick_dual_bottles", "seed": 884109, "decision_index": 2}
+  ]
+}

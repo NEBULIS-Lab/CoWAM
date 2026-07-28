@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "OC-CoWAM-opportunity-scaling-v0.1",
+  "source_protocol": "outputs/oc_cowam_paper_first_screen_v0.1/protocol.json",
+  "source_protocol_sha256": "88ea91e6193414e5e924ccecccd479dfffc201aa22b4901f7bc8ad9c9056a7df",
+  "source_screen_aggregate": "outputs/oc_cowam_paper_first_screen_v0.1/aggregate.json",
+  "source_screen_aggregate_sha256": "79e84f319bb00261c4131dc73c24343f6b3f917d99c27262438a4b914041ad43",
+  "source_confirmation_aggregate": "outputs/oc_cowam_paper_first_confirmation_v0.2/aggregate.json",
+  "source_confirmation_aggregate_sha256": "a7572dbe85eed0290d8ce748e105dc012af298fda236dcbf08d4282188e5f531",
+  "method_branch": "xwam_oc_cowam",
+  "confirmation_tasks": [
+    "lift_pot",
+    "pick_dual_bottles",
+    "place_can_basket"
+  ],
+  "count_per_task": 10,
+  "candidate_counts": [
+    4,
+    8,
+    16
+  ],
+  "primary_candidate_count": 16,
+  "seed_start_by_task": {
+    "lift_pot": 330000,
+    "pick_dual_bottles": 331000,
+    "stack_bowls_two": 332000,
+    "place_can_basket": 333000,
+    "put_bottles_dustbin": 334000,
+    "stack_bowls_three": 335000,
+    "scan_object": 336000,
+    "hanging_mug": 337000
+  },
+  "candidate_pool": {
+    "generation": "one paired X-WAM request at K=16",
+    "nested_rule": "ordered prefixes from the same request",
+    "policy_top1_index": 0,
+    "oracle_free_construction": true,
+    "deduplicate_or_replace_candidates": false,
+    "seed_replacement_allowed": false
+  },
+  "evaluation": {
+    "selectors": [
+      "xwam_top1",
+      "xwam_static_collision",
+      "xwam_current_action",
+      "xwam_future_consensus",
+      "xwam_cowam",
+      "xwam_oc_cowam",
+      "xwam_oracle"
+    ],
+    "freeze_all_non_oracle_decisions_before_oracle": true,
+    "oracle_label_max_pool_once": true,
+    "reuse_labels_for_prefixes": true,
+    "selected_action_execution": false,
+    "simulator_restore_required": true,
+    "hard_wall_seconds_per_case": 3600
+  },
+  "primary_gates": {
+    "all_30_cases_complete": true,
+    "maximum_candidate_execution_failure_rate": 0.05,
+    "minimum_union_rescue_opportunities": 8,
+    "minimum_opportunity_tasks": 2,
+    "minimum_opportunity_task_seed_clusters": 5,
+    "minimum_oc_union_rescue_recall": 0.75,
+    "minimum_future_consensus_no_effect_reduction": 0.5,
+    "minimum_oc_minus_future_consensus_success_rate": -0.05
+  },
+  "statistics": {
+    "cluster_unit": "task_seed",
+    "paired_success_test": "exact_mcnemar",
+    "intervention_direction_test": "exact_two_sided_cluster_sign",
+    "confidence_level": 0.95,
+    "bootstrap_samples": 20000,
+    "bootstrap_seed": 20260725
+  },
+  "visualization": {
+    "curate_all_opportunity_cases": true,
+    "paper_layout": "cross_double_8x2",
+    "retain_single_frames": true,
+    "retain_head_front_left_right_composite": true,
+    "flat_review_directory": true
+  },
+  "paper_claim_boundary": {
+    "seed_disjoint_from_previous_paper_first_round": true,
+    "development_only_wording_required": true,
+    "heldout_access_allowed": false,
+    "task_generalization_allowed": false,
+    "overall_task_success_superiority_requires_primary_gate": true,
+    "report_full_denominator_and_opportunity_subset": true
+  }
+}

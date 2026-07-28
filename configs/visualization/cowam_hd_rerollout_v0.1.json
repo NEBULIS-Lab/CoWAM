@@ -1,0 +1,67 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "CoWAM-paper-HD-rerollout-v0.1",
+  "purpose": "render_only_replay_of_frozen_candidate_actions",
+  "camera_type": "Paper_D435",
+  "media": {
+    "camera_names": [
+      "head_camera",
+      "front_camera",
+      "left_camera",
+      "right_camera"
+    ],
+    "width": 1280,
+    "height": 960,
+    "composite_width": 2560,
+    "composite_height": 1920,
+    "fps": 20,
+    "codec": "libx264",
+    "pixel_format": "yuv420p",
+    "crf": 14,
+    "profile": "high",
+    "preset": "medium",
+    "movflags": "+faststart",
+    "save_event_pngs": true
+  },
+  "quality_gate": {
+    "minimum_source_width": 1280,
+    "minimum_source_height": 960,
+    "minimum_variance": 25.0,
+    "minimum_edge_energy": 1.0,
+    "edge_statistic": "p95_absolute_luminance_gradient",
+    "require_native_simulator_capture": true,
+    "allow_posthoc_upscale": false,
+    "require_all_four_cameras": true,
+    "require_h264_high_yuv420p": true,
+    "require_full_decode": true
+  },
+  "selection": {
+    "strata": [
+      "opportunity_positive",
+      "opportunity_negative"
+    ],
+    "methods": [
+      "policy_top1",
+      "future_consensus",
+      "oc_cowam",
+      "rgb_depth",
+      "event_contract_only",
+      "event_cowam"
+    ],
+    "deduplicate_identical_candidate_actions": true,
+    "retain_all_role_aliases": true
+  },
+  "paper_sources": {
+    "keyframes_per_branch": 8,
+    "process_grid": "3x2",
+    "comparison_grid": "8x2",
+    "raw_keyframe_camera": "front_camera",
+    "retain_boundary_terminal_all_cameras": true
+  },
+  "claim_boundary": {
+    "changes_scientific_results": false,
+    "source_report_remains_numerical_authority": true,
+    "hd_replay_is_qualitative_only": true,
+    "e14_media_requires_final_aggregate_before_confirmed_caption": true
+  }
+}

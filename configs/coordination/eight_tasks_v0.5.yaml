@@ -1,0 +1,94 @@
+schema_version: "0.3.0"
+labeler_version: "0.5.0-rc1"
+tasks:
+  lift_pot:
+    coordination_family: shared_object
+    pilot_delegate: true
+    tracked_object_fields: [pot]
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    max_tcp_height_delta: 0.08
+    minimum_upright_cosine: 0.80
+  pick_dual_bottles:
+    coordination_family: parallel_dual_object
+    pilot_delegate: true
+    tracked_object_fields: [bottle1, bottle2]
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  stack_bowls_two:
+    coordination_family: sequential_stack
+    tracked_object_fields: [bowl1, bowl2]
+    manipulated_object_fields: [bowl1, bowl2]
+    stack_bottom_field: bowl1
+    stack_top_field: bowl2
+    stack_target_xyz: [0.0, -0.1, 0.76]
+    stack_height_offset: 0.05
+    stack_xy_tolerance: 0.06
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  place_can_basket:
+    coordination_family: shared_receptacle
+    tracked_object_fields: [can, basket]
+    manipulated_object_fields: [can, basket]
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  put_bottles_dustbin:
+    coordination_family: shared_receptacle
+    tracked_object_fields: [bottle1, bottle2, bottle3, dustbin]
+    manipulated_object_fields: [bottle1, bottle2, bottle3]
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  stack_bowls_three:
+    coordination_family: sequential_stack
+    tracked_object_fields: [bowl1, bowl2, bowl3]
+    manipulated_object_fields: [bowl1, bowl2, bowl3]
+    stack_bottom_field: bowl1
+    stack_top_field: bowl3
+    stack_target_xyz: [0.0, -0.1, 0.76]
+    stack_height_offset: 0.05
+    stack_xy_tolerance: 0.06
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  scan_object:
+    coordination_family: parallel_dual_object
+    tracked_object_fields: [scanner, object]
+    manipulated_object_fields: [scanner, object]
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  hanging_mug:
+    coordination_family: handover
+    tracked_object_fields: [mug, rack]
+    manipulated_object_fields: [mug]
+    handover_object_field: mug
+    handover_sender_side: left
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    support_distance: 0.16

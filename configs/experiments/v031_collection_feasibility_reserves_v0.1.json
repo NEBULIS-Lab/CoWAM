@@ -1,0 +1,59 @@
+{
+  "schema_version": "0.1.0",
+  "registry_id": "Learned-CoWAM-v0.3.1-collection-feasibility-reserves-v0.1",
+  "authority": "project/pre_scale_gap_closure_plan_v6.md",
+  "source_protocol": "configs/experiments/natural_closed_loop_framework_v0.3.1.json",
+  "source_protocol_sha256": "49c2b286a2eb36fed593fa53fad7744f82b14398f7f95ae8bd7f346a409de389",
+  "source_collection_config": "configs/experiments/v031_counterfactual_collection_v0.2.json",
+  "source_collection_config_sha256": "a992a7dbaade8c8f3e22bff92288ac3e31f35551b8da2ec49b5b1138ca0a68d3",
+  "registered_before_reserve_outcomes": true,
+  "seed_formula": "125000 + 100 * zero_based_development_task_index + offset_0_to_2",
+  "development_tasks": [
+    {
+      "task": "lift_pot",
+      "reserve_seeds": [125000, 125001, 125002]
+    },
+    {
+      "task": "pick_dual_bottles",
+      "reserve_seeds": [125100, 125101, 125102]
+    },
+    {
+      "task": "stack_bowls_two",
+      "reserve_seeds": [125200, 125201, 125202]
+    },
+    {
+      "task": "place_can_basket",
+      "reserve_seeds": [125300, 125301, 125302]
+    },
+    {
+      "task": "put_bottles_dustbin",
+      "reserve_seeds": [125400, 125401, 125402]
+    },
+    {
+      "task": "stack_bowls_three",
+      "reserve_seeds": [125500, 125501, 125502]
+    }
+  ],
+  "execution_contract": {
+    "run_all_registered_assignments": true,
+    "official_expert_only": true,
+    "planner": "mplib_RRT",
+    "require_snapshot_state_restore": true,
+    "require_four_camera_media_qa": true,
+    "require_global_camera_workspace_coverage": true,
+    "target_retained_assignments_per_task": 3,
+    "minimum_retained_assignments_per_task": 2,
+    "replacement_selection": "ascending_registered_seed_order",
+    "minimum_repeated_clean_expert_failures_for_exclusion": 3,
+    "infrastructure_failures_are_exclusion_evidence": false
+  },
+  "forbidden_selection_signals": [
+    "candidate_generation",
+    "candidate_futures",
+    "coordination_labels",
+    "learned_cowam_scores",
+    "oracle_opportunity",
+    "desired_effect_size",
+    "heldout_data"
+  ]
+}

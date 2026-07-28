@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.1.0",
+  "amendment_id": "Learned-CoWAM-v0.3.1-A14-heldout-execution-reliability",
+  "authority": {
+    "plan": "project/pre_scale_gap_closure_plan_v16.md",
+    "plan_sha256": "81d6598cb6754678c69525257f37ebc366142f60728d15f1230d8868bcc5e499",
+    "superseded_plan_sha256": "81df5e16798a96cdc5a5d91312f7255f1c711983f22c305bef0294bb9eb21ca6",
+    "collection_config": "configs/experiments/v031_counterfactual_collection_v0.5.json",
+    "collection_config_sha256": "1719aff212f089281972f777cd7396b63f082abfa983e3c6219740525eacb218",
+    "a13_config_sha256": "a21b93ce03190a71cfdbfe16b1529120832d0c9d8921e34230bebd1f3ccb5ebc",
+    "heldout_release_audit_sha256": "f76953fa110bc8696e21d85f8c56b95e64d262957d12ad129f7db6f98d917e03"
+  },
+  "trigger": {
+    "source": "structured",
+    "task": "scan_object",
+    "seed": 124600,
+    "attempt_index": 1,
+    "observed_expert_decision_count": 4,
+    "requested_decision_indices": [0, 2, 5, 7],
+    "missing_decision_indices": [5, 7],
+    "candidate_or_method_outcomes_used_for_amendment": false
+  },
+  "fixed_assignments": [
+    {"task": "scan_object", "seed": 124600},
+    {"task": "scan_object", "seed": 124601},
+    {"task": "scan_object", "seed": 124602},
+    {"task": "hanging_mug", "seed": 124700},
+    {"task": "hanging_mug", "seed": 124701},
+    {"task": "hanging_mug", "seed": 124702}
+  ],
+  "sources": ["structured", "xwam"],
+  "attempt_policy": {
+    "maximum_attempts_per_source_assignment": 3,
+    "selection": "first_eligible_in_declared_attempt_root_order",
+    "rerun_only_without_eligible_earlier_report": true,
+    "retain_every_attempt": true,
+    "seed_replacement_allowed": false,
+    "unbounded_retry_allowed": false,
+    "candidate_or_label_based_retry_allowed": false,
+    "downstream_metric_based_retry_allowed": false
+  },
+  "eligibility": {
+    "common_required": {
+      "schema_version": "0.3.1",
+      "dataset_split": "test",
+      "heldout_unlocked": true,
+      "scanned_state_count": 4,
+      "missing_decision_indices": [],
+      "ok": true
+    },
+    "structured_required_acceptance": [
+      "expert_execution_completed_without_exception",
+      "all_registered_boundaries_present",
+      "all_scans_pass",
+      "expert_success_recorded_as_covariate",
+      "heldout_separation_enforced"
+    ],
+    "xwam_required_acceptance": [
+      "expert_trajectory_succeeded",
+      "all_registered_boundaries_present",
+      "all_scans_pass",
+      "deferred_scans_completed_without_error",
+      "heldout_separation_enforced",
+      "paired_action_rgbd_proprio",
+      "expert_initial_snapshot_roundtrip",
+      "expert_phase_observation_sync"
+    ],
+    "retryable_failure_classes": [
+      "not_started",
+      "incomplete_or_running",
+      "infrastructure_failure",
+      "expert_execution_incomplete"
+    ],
+    "non_retryable_failure_classes": [
+      "identity_or_release_mismatch",
+      "post_expert_scan_contract_failure"
+    ]
+  },
+  "heldout_scientific_evaluation_count": 1,
+  "broad_discovery": false,
+  "frozen_before_attempt_2": true
+}

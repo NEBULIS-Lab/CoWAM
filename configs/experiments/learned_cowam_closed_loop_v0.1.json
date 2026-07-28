@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "E3-learned-cowam-paired-closed-loop",
+  "evidence_scope": "natural_fastwam_candidates",
+  "task": "pick_dual_bottles",
+  "episode_seeds": [100005, 100006, 100007, 100008],
+  "candidate_count": 4,
+  "base_candidate_seed": 0,
+  "action_horizon": 32,
+  "replan_steps": 24,
+  "num_inference_steps": 10,
+  "max_branch_steps": 160,
+  "learned_ensemble_seeds": [20260722, 20260723, 20260724],
+  "selector": {
+    "max_coordination_risk": 0.5,
+    "max_uncertainty": 0.35,
+    "max_subfailure_probability": 0.5,
+    "minimum_intervention_margin": 0.05,
+    "fallback_wait_steps": 1,
+    "maximum_consecutive_fallbacks": 3
+  },
+  "comparison": {
+    "branches": ["fastwam_top1", "learned_cowam"],
+    "identical_initial_snapshot": true,
+    "identical_initial_candidate_pool": true,
+    "oracle_labels_available_to_selector": false,
+    "oracle_audit_timing": "after_selection_finalized"
+  },
+  "artifacts": {
+    "persist_observations": true,
+    "persist_candidates": true,
+    "persist_learned_scores": true,
+    "persist_oracle_audit_labels": true,
+    "persist_execution_trace": true,
+    "persist_branch_videos": true,
+    "persist_endpoint_images": true
+  },
+  "acceptance": {
+    "state_restore_tolerance": 0.000001,
+    "harm_count_max": 0,
+    "all_formal_runs_must_complete": true,
+    "natural_success_improvement_is_empirical_not_required_for_implementation_completion": true
+  }
+}

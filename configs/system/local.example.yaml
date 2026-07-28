@@ -1,0 +1,94 @@
+schema_version: "0.1.0"
+resources:
+  - id: robotwin_root
+    path: ${COWAM_ROBOTWIN_ROOT}
+    kind: directory
+    required: true
+  - id: robotwin_python
+    path: ${COWAM_ROBOTWIN_ROOT}/.venv/bin/python
+    kind: executable
+    required: true
+  - id: fastwam_root
+    path: ${COWAM_FASTWAM_ROOT}
+    kind: directory
+    required: true
+  - id: fastwam_python
+    path: ${COWAM_FASTWAM_PYTHON}
+    kind: executable
+    required: true
+  - id: fastwam_checkpoint
+    path: ${COWAM_FASTWAM_RELEASE}/robotwin_uncond_3cam_384.pt
+    kind: file
+    required: true
+    min_size_bytes: 10000000000
+  - id: fastwam_dataset_stats
+    path: ${COWAM_FASTWAM_RELEASE}/robotwin_uncond_3cam_384_dataset_stats.json
+    kind: file
+    required: true
+  - id: fastwam_action_dit
+    path: ${COWAM_FASTWAM_BUNDLE}/ActionDiT_linear_interp_Wan22_alphascale_1024hdim.pt
+    kind: file
+    required: true
+    min_size_bytes: 2000000000
+  - id: fastwam_wan_dit_shard_1
+    path: ${COWAM_FASTWAM_BUNDLE}/Wan-AI/Wan2.2-TI2V-5B/diffusion_pytorch_model-00001-of-00003.safetensors
+    kind: file
+    required: true
+    min_size_bytes: 9000000000
+  - id: fastwam_wan_dit_shard_2
+    path: ${COWAM_FASTWAM_BUNDLE}/Wan-AI/Wan2.2-TI2V-5B/diffusion_pytorch_model-00002-of-00003.safetensors
+    kind: file
+    required: true
+    min_size_bytes: 9000000000
+  - id: fastwam_wan_dit_shard_3
+    path: ${COWAM_FASTWAM_BUNDLE}/Wan-AI/Wan2.2-TI2V-5B/diffusion_pytorch_model-00003-of-00003.safetensors
+    kind: file
+    required: true
+    min_size_bytes: 100000000
+  - id: fastwam_text_encoder
+    path: ${COWAM_FASTWAM_BUNDLE}/DiffSynth-Studio/Wan-Series-Converted-Safetensors/models_t5_umt5-xxl-enc-bf16.safetensors
+    kind: file
+    required: true
+    min_size_bytes: 10000000000
+  - id: fastwam_vae
+    path: ${COWAM_FASTWAM_BUNDLE}/DiffSynth-Studio/Wan-Series-Converted-Safetensors/Wan2.2_VAE.safetensors
+    kind: file
+    required: true
+    min_size_bytes: 1000000000
+  - id: fastwam_tokenizer
+    path: ${COWAM_FASTWAM_BUNDLE}/Wan-AI/Wan2.1-T2V-1.3B/google/umt5-xxl
+    kind: directory
+    required: true
+  - id: fastwam_robotwin_dataset
+    path: ${COWAM_FASTWAM_DATASET}
+    kind: directory
+    required: true
+  - id: robotwin_assets
+    path: ${COWAM_ROBOTWIN_ASSETS}
+    kind: directory
+    required: true
+  - id: leworldmodel_root
+    path: ${COWAM_LEWORLDMODEL_ROOT}
+    kind: directory
+    required: false
+action_stats:
+  path: ${COWAM_FASTWAM_RELEASE}/robotwin_uncond_3cam_384_dataset_stats.json
+  expected_action_dim: 14
+pilot_tasks:
+  root: ${COWAM_ROBOTWIN_ROOT}/envs
+  names:
+    - handover_block
+    - lift_pot
+    - pick_dual_bottles
+    - place_bread_basket
+    - handover_mic
+    - put_object_cabinet
+python_environments:
+  - id: robotwin_python_modules
+    python: ${COWAM_ROBOTWIN_ROOT}/.venv/bin/python
+    required: true
+    modules: [numpy, yaml, torch, sapien, mplib, h5py, trimesh]
+  - id: fastwam_python_modules
+    python: ${COWAM_FASTWAM_PYTHON}
+    required: true
+    modules: [numpy, torch, torchvision, hydra, omegaconf, transformers, fastwam]

@@ -1,0 +1,56 @@
+{
+  "schema_version": "0.1.0",
+  "collection_id": "Learned-CoWAM-v0.3.1-counterfactual-v0.1",
+  "protocol_config": "configs/experiments/natural_closed_loop_framework_v0.3.1.json",
+  "protocol_sha256_at_freeze": "af36a4a5850ff22bc5344763122ad3004d74fa9f2fdc8f52f3492254e4b084e0",
+  "coordination_config": "configs/coordination/eight_tasks_v0.5.yaml",
+  "planner": "mplib_RRT",
+  "candidate_pool": {
+    "proposal_draw_count": 8,
+    "candidate_count": 4,
+    "selection": "diverse-fps",
+    "diversity_event_weight": 0.1,
+    "gripper_open_threshold": 0.8,
+    "recombination_grid": "4x4",
+    "action_horizon": 32,
+    "num_inference_steps": 10
+  },
+  "decision_indices": [0, 2, 4, 6],
+  "development_assignments": [
+    {"task": "lift_pot", "seed": 124000, "dataset_split": "train"},
+    {"task": "lift_pot", "seed": 124001, "dataset_split": "train"},
+    {"task": "lift_pot", "seed": 124002, "dataset_split": "validation"},
+    {"task": "pick_dual_bottles", "seed": 124100, "dataset_split": "train"},
+    {"task": "pick_dual_bottles", "seed": 124101, "dataset_split": "train"},
+    {"task": "pick_dual_bottles", "seed": 124102, "dataset_split": "validation"},
+    {"task": "stack_bowls_two", "seed": 124200, "dataset_split": "train"},
+    {"task": "stack_bowls_two", "seed": 124201, "dataset_split": "train"},
+    {"task": "stack_bowls_two", "seed": 124202, "dataset_split": "validation"},
+    {"task": "place_can_basket", "seed": 124300, "dataset_split": "train"},
+    {"task": "place_can_basket", "seed": 124301, "dataset_split": "train"},
+    {"task": "place_can_basket", "seed": 124302, "dataset_split": "validation"},
+    {"task": "put_bottles_dustbin", "seed": 124400, "dataset_split": "train"},
+    {"task": "put_bottles_dustbin", "seed": 124401, "dataset_split": "train"},
+    {"task": "put_bottles_dustbin", "seed": 124402, "dataset_split": "validation"},
+    {"task": "stack_bowls_three", "seed": 124500, "dataset_split": "train"},
+    {"task": "stack_bowls_three", "seed": 124501, "dataset_split": "train"},
+    {"task": "stack_bowls_three", "seed": 124502, "dataset_split": "validation"}
+  ],
+  "heldout_assignments": [
+    {"task": "scan_object", "seed": 124600, "dataset_split": "test"},
+    {"task": "scan_object", "seed": 124601, "dataset_split": "test"},
+    {"task": "scan_object", "seed": 124602, "dataset_split": "test"},
+    {"task": "hanging_mug", "seed": 124700, "dataset_split": "test"},
+    {"task": "hanging_mug", "seed": 124701, "dataset_split": "test"},
+    {"task": "hanging_mug", "seed": 124702, "dataset_split": "test"}
+  ],
+  "heldout_release": "locked_until_three_model_weights_and_thresholds_are_frozen",
+  "fit_contract": {
+    "task_index_mode": "shared_task_agnostic_index_zero",
+    "maximum_object_slots": 4,
+    "heldout_used_for_fit": false,
+    "heldout_used_for_early_stopping": false,
+    "heldout_used_for_calibration": false,
+    "heldout_used_for_threshold_selection": false
+  }
+}

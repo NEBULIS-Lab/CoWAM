@@ -1,0 +1,99 @@
+{
+  "schema_version": "0.2.0",
+  "protocol_config": "configs/experiments/natural_closed_loop_framework_v0.3.2.json",
+  "protocol_sha256": "31ada2e5643a3312b307dc0764cde3a22b61598aeaedf1e112113f164e7f884d",
+  "frozen_before_preflight_outcome": true,
+  "primary_global_camera": "front_camera",
+  "required_video_views": [
+    "head_camera",
+    "front_camera",
+    "left_camera",
+    "right_camera",
+    "composite"
+  ],
+  "proposers": {
+    "fastwam": {
+      "baseline": "fastwam_top1",
+      "strong_baseline": "future_consensus",
+      "method": "learned_future",
+      "oracle": "oracle"
+    },
+    "xwam": {
+      "baseline": "xwam_top1",
+      "strong_baseline": "xwam_future_consensus",
+      "method": "xwam_cowam",
+      "oracle": "xwam_oracle"
+    }
+  },
+  "proposer_tie_order": ["fastwam", "xwam"],
+  "main_proposer_selection": [
+    "descriptive_advantage_descending",
+    "success_risk_difference_descending",
+    "progress_difference_estimate_descending",
+    "proposer_tie_order"
+  ],
+  "review_case_selection_per_proposer": [
+    "method_minus_baseline_success_descending",
+    "method_minus_baseline_final_progress_descending",
+    "method_intervention_count_descending",
+    "protocol_task_order"
+  ],
+  "review_case_baseline_role": "strong_baseline",
+  "review_branches_per_proposer": [
+    "baseline",
+    "strong_baseline",
+    "method"
+  ],
+  "review_event_priority": [
+    "intervention",
+    "oracle_opportunity",
+    "recovery",
+    "fallback",
+    "collision_rejection"
+  ],
+  "review_events": ["initial", "first_priority_event", "terminal"],
+  "paper_layouts": {
+    "main_process": {
+      "column_span": "single",
+      "layout": "3x3",
+      "source": "main_proposer_selected_method_case",
+      "frame_selection": "nine_half_up_evenly_spaced_frames"
+    },
+    "main_matched_comparison": {
+      "column_span": "double",
+      "layout": "8x2",
+      "columns": "protocol_task_order",
+      "rows": [
+        "main_proposer_future_consensus_terminal",
+        "main_proposer_method_terminal"
+      ]
+    },
+    "appendix_comparison": {
+      "column_span": "double",
+      "layout": "8x3",
+      "columns": "protocol_task_order",
+      "rows": [
+        "main_proposer_baseline_terminal",
+        "main_proposer_future_consensus_terminal",
+        "main_proposer_method_terminal"
+      ]
+    }
+  },
+  "main_comparison_roles": ["strong_baseline", "method"],
+  "appendix_comparison_roles": [
+    "baseline",
+    "strong_baseline",
+    "method"
+  ],
+  "video_contract": {
+    "source_resolution": [640, 480],
+    "composite_resolution": [1280, 960],
+    "fps": 10,
+    "codec": "libx264",
+    "pixel_format": "yuv420p",
+    "crf": 18
+  },
+  "flat_package_only": true,
+  "copy_source_panels_losslessly": true,
+  "candidate_or_oracle_labels_used_for_case_selection": false
+}

@@ -1,0 +1,142 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "OC-CoWAM-guidance-expanded-headroom-v0.1",
+  "source_protocol": "outputs/oc_cowam_phase_map_v0.1/protocol.json",
+  "source_protocol_sha256": "25bd9c65f30f2352fa15401bdfb73fb02a46f58344a334e3a94b66488c89e2b4",
+  "source_e9_aggregate": "outputs/oc_cowam_phase_map_v0.1/aggregate.json",
+  "source_e9_aggregate_sha256": "0baad94c3e76ea0e3b62220e3216c0e5a9aff63110b33657c0770a693e49a66f",
+  "source_independent_guidance_design": "../../independent/cowam_method_lab/configs/oc_cowam_runtime_guidance_expansion_v0.5.json",
+  "source_independent_guidance_design_sha256": "b176f799a9e6adcaaa0682e09e0a382e11a80f09c13da8452ce52c82921a34de",
+  "method_branch": "xwam_oc_cowam_guided",
+  "development_tasks": [
+    "lift_pot",
+    "pick_dual_bottles",
+    "stack_bowls_two",
+    "place_can_basket",
+    "put_bottles_dustbin",
+    "stack_bowls_three"
+  ],
+  "guided_headroom": {
+    "count_per_task": 2,
+    "maximum_replans": 4,
+    "candidate_counts": [
+      4,
+      8
+    ],
+    "initial_candidate_count": 4,
+    "expanded_candidate_count": 8,
+    "cfg_schedule": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      2.0,
+      4.0,
+      4.0
+    ],
+    "extra_seed_namespace_start": 1000000,
+    "initial_seed_schedule": "exact_standard_k4_per_replan",
+    "extra_seed_schedule": "official_xwam_seed_with_disjoint_namespace",
+    "replan_steps": 16,
+    "maximum_executed_steps": 64,
+    "carrier_branch": "xwam_top1",
+    "seed_start_by_task": {
+      "lift_pot": 630000,
+      "pick_dual_bottles": 631000,
+      "stack_bowls_two": 632000,
+      "place_can_basket": 633000,
+      "put_bottles_dustbin": 634000,
+      "stack_bowls_three": 635000,
+      "scan_object": 636000,
+      "hanging_mug": 637000
+    },
+    "selectors": [
+      "xwam_top1",
+      "xwam_static_collision",
+      "xwam_current_action",
+      "xwam_future_consensus",
+      "xwam_cowam",
+      "xwam_oc_cowam",
+      "xwam_oc_cowam_guided",
+      "xwam_oracle"
+    ],
+    "strict_extra_utility_floor": 0.9743839182281068,
+    "strict_extra_score_margin": 1.4624670704225702,
+    "minimum_material_progress_delta": 0.01,
+    "freeze_all_non_oracle_decisions_before_oracle": true,
+    "one_oracle_batch_per_replan": true,
+    "selector_choices_control_carrier": false,
+    "simulator_restore_required": true,
+    "eager_guided_generation_for_development_audit": true,
+    "hard_wall_seconds_per_case": 7200,
+    "heldout_accessed": false
+  },
+  "guided_headroom_release_gates": {
+    "all_12_trajectories_complete": true,
+    "maximum_candidate_execution_failure_rate": 0.05,
+    "minimum_guidance_added_union_rescue_opportunities": 3,
+    "minimum_guidance_added_opportunity_tasks": 2,
+    "minimum_guidance_added_opportunity_task_seed_clusters": 3,
+    "minimum_guided_candidate_execution_success_rate": 0.95
+  },
+  "conditional_closed_loop_confirmation": {
+    "release_only_if_all_guided_headroom_gates_pass": true,
+    "selected_task_count": 3,
+    "count_per_task": 8,
+    "candidate_count": 8,
+    "branches": [
+      "xwam_top1",
+      "xwam_future_consensus",
+      "xwam_oc_cowam_guided"
+    ],
+    "seed_start_by_task": {
+      "lift_pot": 730000,
+      "pick_dual_bottles": 731000,
+      "stack_bowls_two": 732000,
+      "place_can_basket": 733000,
+      "put_bottles_dustbin": 734000,
+      "stack_bowls_three": 735000
+    },
+    "minimum_guided_rescue_recall": 0.67,
+    "minimum_beneficial_intervention_precision": 0.7,
+    "maximum_harmful_intervention_rate": 0.05,
+    "minimum_success_rate_delta_vs_future_consensus": -0.05,
+    "significance_alpha": 0.05
+  },
+  "statistics": {
+    "cluster_unit": "task_seed_trajectory",
+    "paired_success_test": "exact_mcnemar",
+    "intervention_direction_test": "exact_two_sided_cluster_sign",
+    "confidence_level": 0.95,
+    "bootstrap_samples": 20000,
+    "bootstrap_seed": 20260726
+  },
+  "visualization": {
+    "source_resolution": [
+      640,
+      480
+    ],
+    "composite_resolution": [
+      1280,
+      960
+    ],
+    "fps": 10,
+    "codec": "libx264",
+    "crf": 16,
+    "paper_guidance_comparison": "cross_double_8x2",
+    "paper_multicamera_process": "single_column_3x3",
+    "paper_quantitative_summary": "single_column",
+    "flat_review_directory": true,
+    "retain_single_frames": true
+  },
+  "paper_claim_boundary": {
+    "development_guided_headroom_only": true,
+    "closed_loop_uses_new_seed_disjoint_confirmation": true,
+    "heldout_access_allowed": false,
+    "task_generalization_allowed": false,
+    "progress_is_auxiliary_not_release_substitute": true,
+    "report_k4_prefix_and_k8_expansion_together": true,
+    "report_full_denominator": true
+  }
+}

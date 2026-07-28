@@ -1,0 +1,97 @@
+schema_version: "0.2.0"
+labeler_version: "0.4.0-rc1"
+tasks:
+  handover_block:
+    coordination_family: handover
+    pilot_delegate: true
+    tracked_object_fields: [box, target_box]
+    handover_sender_side: left
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    support_distance: 0.16
+    target_tolerance: 0.08
+  lift_pot:
+    coordination_family: shared_object
+    pilot_delegate: true
+    tracked_object_fields: [pot]
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    max_tcp_height_delta: 0.08
+    minimum_upright_cosine: 0.80
+  pick_dual_bottles:
+    coordination_family: parallel_dual_object
+    pilot_delegate: true
+    tracked_object_fields: [bottle1, bottle2]
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  place_dual_shoes:
+    coordination_family: parallel_dual_object
+    tracked_object_fields: [left_shoe, right_shoe, shoe_box]
+    manipulated_object_fields: [left_shoe, right_shoe]
+    expected_assignment: {left: left_shoe, right: right_shoe}
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  place_cans_plasticbox:
+    coordination_family: shared_receptacle
+    tracked_object_fields: [object1, object2, plasticbox]
+    manipulated_object_fields: [object1, object2]
+    expected_assignment: {left: object1, right: object2}
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  stack_bowls_two:
+    coordination_family: sequential_stack
+    tracked_object_fields: [bowl1, bowl2]
+    manipulated_object_fields: [bowl1, bowl2]
+    stack_bottom_field: bowl1
+    stack_top_field: bowl2
+    stack_target_xyz: [0.0, -0.1, 0.76]
+    stack_height_offset: 0.05
+    stack_xy_tolerance: 0.06
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02
+  handover_mic:
+    coordination_family: handover
+    tracked_object_fields: [microphone]
+    manipulated_object_fields: [microphone]
+    handover_object_field: microphone
+    handover_sender_side: null
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    support_distance: 0.16
+  stack_blocks_two:
+    coordination_family: sequential_stack
+    tracked_object_fields: [block1, block2]
+    manipulated_object_fields: [block1, block2]
+    stack_bottom_field: block1
+    stack_top_field: block2
+    stack_target_xyz: [0.0, -0.13, 0.75]
+    stack_height_offset: 0.05
+    stack_xy_tolerance: 0.06
+    minimum_progress_delta: 0.01
+    minimum_agent_motion_path: 0.02
+    no_progress_min_frames: 4
+    object_drop_tolerance: 0.04
+    assignment_distance: 0.30
+    assignment_margin: 0.02

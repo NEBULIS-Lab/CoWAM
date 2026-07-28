@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "E3-learned-cowam-controlled-boundary-replay",
+  "evidence_scope": "structured_synthetic_stress_only",
+  "task": "handover_block",
+  "episode_seeds": [100005, 100006, 100007, 100008],
+  "expert_decision_index": 8,
+  "candidate_pool": {
+    "construction": "handover_release_quartet",
+    "source_fastwam_draw": 0,
+    "sender_release_step": 8,
+    "sender_release_target": 1.0,
+    "receiver_delay_steps": 8,
+    "stress_prior_role": "sender_release_plus_receiver_delay"
+  },
+  "execution_steps": 16,
+  "learned_ensemble_seeds": [20260722, 20260723, 20260724],
+  "selection_order": [
+    "freeze_learned_scores_and_selection",
+    "run_oracle_audit_for_evaluation_only",
+    "restore_snapshot",
+    "execute_fixed_branch_prefix"
+  ],
+  "artifacts": {
+    "persist_observation": true,
+    "persist_candidate_pool": true,
+    "persist_learned_scores": true,
+    "persist_oracle_labels_and_futures": true,
+    "persist_branch_execution": true,
+    "persist_branch_videos": true
+  },
+  "acceptance": {
+    "state_restore_tolerance": 0.000001,
+    "stress_prior_must_be_coordination_invalid": true,
+    "learned_selection_must_be_coordination_valid": true,
+    "learned_rescue_required_per_seed": true,
+    "natural_gate_eligible": false
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": "0.1.0",
+  "amendment_id": "Learned-CoWAM-v0.3.1-A15-structured-expert-first",
+  "authority": {
+    "plan": "project/pre_scale_gap_closure_plan_v17.md",
+    "plan_sha256": "95087de7245ee97fe2130392e6f6a9cf5bf92c9bf6f87e81642002d7fa128ffe",
+    "superseded_a14_config_sha256": "fcfa1c9c02d56567222626095be666e81e238272e1148052a712694980f88a3c",
+    "collection_config": "configs/experiments/v031_counterfactual_collection_v0.5.json",
+    "collection_config_sha256": "1719aff212f089281972f777cd7396b63f082abfa983e3c6219740525eacb218",
+    "a13_config_sha256": "a21b93ce03190a71cfdbfe16b1529120832d0c9d8921e34230bebd1f3ccb5ebc",
+    "heldout_release_audit_sha256": "f76953fa110bc8696e21d85f8c56b95e64d262957d12ad129f7db6f98d917e03",
+    "prechange_structured_collector_sha256": "8fd0fb7a2cd13a3ffe128af56d809c1b1e220e14c3e0bb68fa1a362427103c0b",
+    "prechange_heldout_worker_sha256": "e29c6c412bd0a73185ea187b2d42239a4f3cb9ea1f044bd309173ea7a9b7136b",
+    "prechange_attempt_auditor_sha256": "0400c033e34e67dbb722f64d4f961a92f16311aad6a1e75685cb8b7df0e15929"
+  },
+  "trigger": {
+    "source": "structured",
+    "failed_attempts": [
+      {
+        "task": "scan_object",
+        "seed": 124600,
+        "attempt_index": 1,
+        "observed_expert_decision_count": 4,
+        "missing_decision_indices": [5, 7]
+      },
+      {
+        "task": "scan_object",
+        "seed": 124601,
+        "attempt_index": 1,
+        "missing_registered_boundaries": true
+      }
+    ],
+    "confirmed_interleaved_candidate_rollout_before_expert_completion": true,
+    "candidate_or_method_outcomes_used_for_amendment": false
+  },
+  "fixed_assignments": [
+    {"task": "scan_object", "seed": 124600},
+    {"task": "scan_object", "seed": 124601},
+    {"task": "scan_object", "seed": 124602},
+    {"task": "hanging_mug", "seed": 124700},
+    {"task": "hanging_mug", "seed": 124701},
+    {"task": "hanging_mug", "seed": 124702}
+  ],
+  "sources": ["structured", "xwam"],
+  "attempt_policy": {
+    "maximum_attempts_per_source_assignment": 3,
+    "selection": "first_eligible_in_declared_attempt_root_order",
+    "rerun_only_without_eligible_earlier_report": true,
+    "retain_every_attempt": true,
+    "seed_replacement_allowed": false,
+    "unbounded_retry_allowed": false,
+    "candidate_or_label_based_retry_allowed": false,
+    "downstream_metric_based_retry_allowed": false
+  },
+  "eligibility": {
+    "common_required": {
+      "schema_version": "0.3.1",
+      "dataset_split": "test",
+      "heldout_unlocked": true,
+      "scanned_state_count": 4,
+      "missing_decision_indices": [],
+      "ok": true
+    },
+    "structured_required_report_values": {
+      "collection_mode": "expert_first_deferred_candidate_rollout"
+    },
+    "xwam_required_report_values": {
+      "collection_mode": "expert_first_deferred_candidate_rollout"
+    },
+    "structured_required_acceptance": [
+      "expert_execution_completed_without_exception",
+      "all_registered_boundaries_present",
+      "all_scans_pass",
+      "deferred_scans_completed_without_error",
+      "expert_success_recorded_as_covariate",
+      "heldout_separation_enforced"
+    ],
+    "xwam_required_acceptance": [
+      "expert_trajectory_succeeded",
+      "all_registered_boundaries_present",
+      "all_scans_pass",
+      "deferred_scans_completed_without_error",
+      "heldout_separation_enforced",
+      "paired_action_rgbd_proprio",
+      "expert_initial_snapshot_roundtrip",
+      "expert_phase_observation_sync"
+    ],
+    "retryable_failure_classes": [
+      "not_started",
+      "incomplete_or_running",
+      "infrastructure_failure",
+      "expert_execution_incomplete",
+      "superseded_execution_mode"
+    ],
+    "non_retryable_failure_classes": [
+      "identity_or_release_mismatch",
+      "post_expert_scan_contract_failure"
+    ]
+  },
+  "structured_attempt_1_selection_allowed": false,
+  "xwam_attempt_1_selection_allowed_when_eligible": true,
+  "heldout_scientific_evaluation_count": 1,
+  "broad_discovery": false,
+  "frozen_before_attempt_2": true
+}

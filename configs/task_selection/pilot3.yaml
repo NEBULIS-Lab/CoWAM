@@ -1,0 +1,19 @@
+schema_version: "0.1.0"
+candidate_count_debug: 4
+candidate_count_formal: 8
+pilot_tasks:
+  - handover_block
+  - lift_pot
+  - pick_dual_bottles
+core_extension:
+  - place_bread_basket
+transfer_tasks:
+  - handover_mic
+stress_tasks:
+  - put_object_cabinet
+gates:
+  coverage_at_k_min: 0.70
+  ivji_rate_min: 0.15
+  oracle_gain_min_percentage_points: 15
+  min_tasks_meeting_oracle_gain: 2
+  non_collision_failure_fraction_min: 0.30
