@@ -120,11 +120,11 @@ External checkpoints, training datasets and simulator assets are not bundled.
 
 ## Citation
 
-The [arXiv preprint](https://arxiv.org/abs/2608.02578) is indexed under its original title.
+To cite CoWAM, use the following BibTeX entry:
 
 ```bibtex
 @misc{liu2026cowam,
-  title         = {{CoWAM}: Coordination Contracts for Selective Policy Intervention with {WAMs}},
+  title         = {{CoWAM}: Coordination Contracts for {Multi-Robot Manipulation} with {World Action Models}},
   author        = {Shuaijun Liu and Qifu Wen and Shuyang Hao and Qi Luo and
                    Chenglong Zhang and Feiyang You and Chengyu Wu and Ningxin Su},
   year          = {2026},
