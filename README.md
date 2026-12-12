@@ -1,7 +1,7 @@
 <h1 align="center">CoWAM: Coordination Contracts for Multi-Robot Manipulation with World Action Models</h1>
 
 <p align="center">
-  <a href="https://nebulis-lab.github.io/CoWAM/"><img src="https://img.shields.io/badge/Project-Website-C54B30?style=flat-square" alt="Project website"></a>
+  <a href="https://nebulis-lab.com/CoWAM/"><img src="https://img.shields.io/badge/Project-Website-C54B30?style=flat-square" alt="Project website"></a>
   <a href="https://arxiv.org/abs/2608.02578"><img src="https://img.shields.io/badge/arXiv-2608.02578-B31B1B?style=flat-square" alt="Paper on arXiv"></a>
   <a href="https://github.com/NEBULIS-Lab/CoWAM/actions/workflows/tests.yml"><img src="https://github.com/NEBULIS-Lab/CoWAM/actions/workflows/tests.yml/badge.svg?branch=main" alt="CPU tests"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square" alt="Python 3.10 or newer"></a>

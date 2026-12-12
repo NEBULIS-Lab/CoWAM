@@ -126,10 +126,12 @@
         const gap = s * (k === 1 ? .16 : .24);
         bg.fillStyle = noise > .26 ? 'rgba(227,91,61,'+opacity+')' : 'rgba(245,220,210,'+opacity*.42+')';
         bg.fillRect(left+gap/2,top+gap/2,s-gap,s-gap);
-        if (k > 1 || noise > .97) {
-          // Stagger diagonal crests by row and let the outer tiles carry the light.
+        // Carry the same moving crest through the fine grid behind the arms.
+        const inner = k === 1 ? clamp((1.2 - distance) * 4) : 0;
+        if (k > 1 || noise > .97 - .21 * inner) {
           const phase = 2*Math.PI*(1.35*left/cv.width + .44*top/cv.height) + noise*.5;
-          const power = edge * (.18 + .82*clamp((distance-.88)*2)) * (.38 + .62*noise);
+          const strength = Math.max(.18 + .82*clamp((distance-.88)*2), .86*inner);
+          const power = edge * strength * (.38 + .62*noise);
           accents.push({left:left+gap/2,top:top+gap/2,side:s-gap,phase,power,noise});
         }
       }

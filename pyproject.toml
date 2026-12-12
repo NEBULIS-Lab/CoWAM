@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://nebulis-lab.github.io/CoWAM/"
+Homepage = "https://nebulis-lab.com/CoWAM/"
 Repository = "https://github.com/NEBULIS-Lab/CoWAM"
 Issues = "https://github.com/NEBULIS-Lab/CoWAM/issues"
 Paper = "https://arxiv.org/abs/2608.02578"
