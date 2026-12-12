@@ -8,7 +8,7 @@ Chenglong Zhang<sup>1</sup>, Feiyang You<sup>1</sup>, Chengyu Wu<sup>1</sup>, Ni
 
 <sup>1</sup> The Hong Kong University of Science and Technology (Guangzhou)<br>
 <sup>2</sup> Boston University · <sup>3</sup> Shanghai Jiao Tong University<br>
-<sup>*</sup> Corresponding author
+<sup>*</sup> Corresponding author: [ningxinsu@hkust-gz.edu.cn](mailto:ningxinsu@hkust-gz.edu.cn)
 
 CoWAM is a coordination-valid world action model framework for multi-agent
 manipulation. It evaluates a fixed pool of complete joint actions through their

@@ -40,7 +40,7 @@
   <canvas id="tiles" aria-hidden="true"></canvas>
   <div class="paper-layout">
   <div class="paper-inner">
-    <p class="eyebrow">Multi-Robot Coordination · Cooperative Manipulation · World Action Models</p>
+    <p class="eyebrow">Helping robot arms work as one.</p>
     <h1 class="title">
       <span class="brand">CoWAM</span>
       <span class="subtitle">Coordination Contracts for Selective Policy Intervention with WAMs</span>
@@ -59,12 +59,12 @@
       <span><sup>1</sup> The Hong Kong University of Science and Technology (Guangzhou)</span>
       <span><sup>2</sup> Boston University</span>
       <span><sup>3</sup> Shanghai Jiao Tong University</span>
-      <span class="corresponding"><sup>*</sup> Corresponding author</span>
+      <span class="corresponding"><sup>*</sup>&nbsp;Corresponding&nbsp;author: <a href="mailto:ningxinsu@hkust-gz.edu.cn">ningxinsu@hkust-gz.edu.cn</a></span>
     </div>
     <div class="links">
-      <a class="btn" data-link="paper"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Paper</a>
-      <a class="btn" data-link="code"><svg viewBox="0 0 24 24" class="fill"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.84c.85 0 1.7.11 2.5.33 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a>
-      <a class="btn primary" href="#physical"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>Hardware (1,040 Trials)</a>
+      <a class="btn primary" data-link="paper"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Paper</a>
+      <a class="btn primary" data-link="code"><svg viewBox="0 0 24 24" class="fill"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.84c.85 0 1.7.11 2.5.33 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a>
+      <a class="btn" href="#physical"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>Hardware</a>
       <a class="btn" href="#cases"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Cases</a>
       <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M8 4H5v16h3M16 4h3v16h-3M9 12h6"/></svg>BibTeX</a>
     </div>
@@ -96,7 +96,7 @@
 <!-- ═════════════ ABSTRACT ═════════════ -->
 <section id="abstract" class="section">
   <div class="wrap">
-    <p class="kicker" data-reveal>Abstract</p>
+    <h2 data-reveal>Abstract</h2>
     <p class="abstract" data-reveal>World Action Models (WAMs) augment robot policies with action-conditioned predicted futures, but a plausible future alone does not justify changing the joint action that a multi-arm policy would execute. We present <b>CoWAM</b>, a selective intervention layer that expresses synchronization, role compatibility, and collision convergence as <em>coordination contracts</em>. Each contract combines typed admissibility checks with event-conditioned verification and calibrated intervention gates. CoWAM preserves the nominal action unless an alternative satisfies every active obligation and provides a clear, low-risk improvement; when the nominal action is also inadmissible, it invokes a predefined abstention fallback. All selectors share identical candidate pools and commit before outcome labeling, separating selection from proposal quality. Across eight simulated bimanual tasks, CoWAM improves coordination-valid selection by 16.7 percentage points over contracts alone and raises closed-loop success by 9.6 points over the strongest selective baseline, with harmful interventions below 1%. It also attains the highest closed-loop success against four recent verification and guidance methods, outperforms Selective Control by 11.9 and 11.0 points on dual- and four-arm physical tasks (1,040 trials), and reduces non-beneficial overrides under delay in three- and four-arm simulation. These results establish coordination contracts as an effective interface for conservative policy intervention with predicted futures.</p>
   </div>
 </section>
@@ -105,8 +105,8 @@
 <section id="method" class="section">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">01 · Method</p>
-      <h2>Predict the joint future. Verify the contract. Intervene conservatively.</h2>
+      <h2><span class="section-number">01 ·</span> Method</h2>
+      <p class="section-subtitle">Verify joint actions before intervening.</p>
       <p class="lead">Both the multi-arm policy proposer and the World Action Model stay frozen. CoWAM sits at execution time as a typed verification and selective-override layer so high-progress candidates cannot mask a coordination breach.</p>
     </div>
 
@@ -147,8 +147,8 @@
 <section id="results" class="section">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">02 · Coordination Audit &amp; Natural Closed-Loop</p>
-      <h2>Higher coordination validity with sub-1% harmful intervention.</h2>
+      <h2><span class="section-number">02 ·</span> Coordination Audit &amp; Natural Closed-Loop</h2>
+      <p class="section-subtitle">Higher success across all eight RoboTwin tasks.</p>
       <p class="lead">Every selector shares identical frozen candidate pools and commits strictly before outcome access. Across 150 event-stress opportunities and 240 paired natural RoboTwin 2.0 episodes, CoWAM wins on every single task while cutting inter-arm collision by 66.7%, role conflict by 75.0%, and asynchronous release by 71.4%.</p>
     </div>
 
@@ -184,8 +184,8 @@
 <section id="physical" class="section">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">03 · Physical Multi-Arm Robots</p>
-      <h2>1,040 closed-loop trials on two- and four-arm PiPER hardware.</h2>
+      <h2><span class="section-number">03 ·</span> Physical Multi-Arm Robots</h2>
+      <p class="section-subtitle">Fewer coordination violations on both PiPER setups.</p>
       <p class="lead">Deployed via a staged, frozen modular stack (<b>fine-tuned π<sub>0.5</sub> + action-conditioned UniWAM + CoWAM</b>) with RealSense D455 RGB-D observations across 14-DoF dual-arm and 28-DoF four-arm workspaces. CoWAM raises pooled success by +11.9 pp on two arms and +11.0 pp on four arms over Selective Control while cutting coordination violations by 10 pp in both regimes.</p>
     </div>
 
@@ -236,8 +236,8 @@
 <section id="benchmarks" class="section">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">04 · Recent Baselines &amp; Multi-Arm Scaling</p>
-      <h2>Leading closed-loop control across methods, team sizes, and proposers.</h2>
+      <h2><span class="section-number">04 ·</span> Recent Baselines &amp; Multi-Arm Scaling</h2>
+      <p class="section-subtitle">From bimanual control to four-arm teams.</p>
       <p class="lead">On multimodal dual-arm robosuite tasks (150 paired episodes/method), CoWAM ranks first overall at <b>72.7%</b> while cutting both harmful episodes and override rate fourfold relative to PPGuide. On three- and four-arm RoboFactory with action delay, a 23 s CPU state adapter cuts non-beneficial overrides from 66 to 37 (−43.9%).</p>
     </div>
 
@@ -273,8 +273,8 @@
 <section id="ablations" class="section">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">05 · Ablations &amp; Sensitivity</p>
-      <h2>Both predicted futures and calibrated gating drive the gain.</h2>
+      <h2><span class="section-number">05 ·</span> Ablations &amp; Sensitivity</h2>
+      <p class="section-subtitle">What keeps false interventions low?</p>
       <p class="lead">Shuffling predicted futures across candidates drops AUPRC from <b>0.92</b> to <b>0.63</b>, while removing uncertainty bounds or baseline preservation triggers sharp spikes in false interventions (2.8% → 14.4% and 28.9%). Scaling all frozen thresholds jointly from 0.75× to 1.25× stays smoothly above every baseline.</p>
     </div>
 
@@ -302,8 +302,8 @@
 <section id="cases" class="section">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">06 · Qualitative Cases</p>
-      <h2>Coordination rescues across simulation and hardware.</h2>
+      <h2><span class="section-number">06 ·</span> Qualitative Cases</h2>
+      <p class="section-subtitle">When a different joint action helps.</p>
       <p class="lead">Selected multi-camera and multi-arm figures directly from the paper. Click any figure to inspect at full resolution.</p>
     </div>
 
@@ -371,7 +371,7 @@
 <!-- ═════════════ CITATION ═════════════ -->
 <section id="bibtex" class="section">
   <div class="wrap">
-    <div class="head" data-reveal><p class="kicker">Citation</p><h2>BibTeX</h2></div>
+    <div class="head" data-reveal><h2>Citation</h2><p class="section-subtitle">BibTeX</p></div>
     <div class="bib" data-reveal><button type="button" id="bibCopy">Copy</button><pre id="bibText">@misc{liu2026cowam,
   title         = {{CoWAM}: Coordination Contracts for Selective Policy Intervention with {WAMs}},
   author        = {Shuaijun Liu and Qifu Wen and Shuyang Hao and Qi Luo and
