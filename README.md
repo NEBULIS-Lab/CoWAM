@@ -105,7 +105,7 @@ scripts/analysis/         Baselines, aggregation, statistics, and audits
 scripts/visualization/    Figure and video export
 scripts/xwam/             X-WAM RPC integration
 tests/unit/               CPU-focused unit tests
-docs/                     Architecture and reproducibility contracts
+docs/                     Project page (GitHub Pages /docs) and technical docs
 ```
 
 ## Scope

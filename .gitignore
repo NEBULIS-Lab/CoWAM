@@ -15,6 +15,7 @@ dist/
 *.egg-info/
 
 configs/system/local.yaml
+*.local.md
 .env
 .env.*
 
