@@ -1,8 +1,106 @@
 // All quantitative metrics below are copied verbatim from the CoWAM manuscript.
 window.COWAM_DATA = {
+  // Interactive hero contract scenarios (faithful examples from Sections 3.4, 4.2, and 4.4)
+  heroScenarios: [
+    {
+      id: 'lift',
+      tab: 'Lift Pot',
+      title: 'RoboTwin · Lift Pot (Bimanual)',
+      context: 'Active phase: Dual-handle lift',
+      nominal: {
+        name: 'Nominal (i = 0)',
+        badge: 'Vetoed',
+        badgeCls: 'fail',
+        checks: [
+          ['Synchronization', 'FAIL · tilt', false],
+          ['Role compat.', 'PASS', true],
+          ['Collision', 'PASS', true],
+          ['Pred. progress', '+0.41 (false)', true]
+        ]
+      },
+      alt: {
+        name: 'Candidate (i = 3)',
+        badge: 'Selected',
+        badgeCls: 'win',
+        checks: [
+          ['Synchronization', 'PASS · level', true],
+          ['Role compat.', 'PASS', true],
+          ['Collision', 'PASS', true],
+          ['Risk bound R⁺', '0.07 ≤ 0.20', true]
+        ]
+      },
+      decision: 'OVERRIDE → i = 3',
+      decisionCls: '',
+      summary: 'High predicted progress cannot bypass an active synchronization veto; CoWAM switches to the synchronized alternative.'
+    },
+    {
+      id: 'piper',
+      tab: '4-Arm PiPER',
+      title: 'Physical 4-Arm PiPER · Fruit Sorting',
+      context: '28-DoF joint chunk · K = 8 (π₀.₅ + UniWAM)',
+      nominal: {
+        name: 'Nominal (i = 0)',
+        badge: 'Vetoed',
+        badgeCls: 'fail',
+        checks: [
+          ['Synchronization', 'PASS', true],
+          ['Role compat.', 'FAIL · clash', false],
+          ['Collision', 'FAIL · wrist', false],
+          ['Risk bound R⁺', '0.46 > 0.20', false]
+        ]
+      },
+      alt: {
+        name: 'Candidate (i = 5)',
+        badge: 'Selected',
+        badgeCls: 'win',
+        checks: [
+          ['Synchronization', 'PASS', true],
+          ['Role compat.', 'PASS · 4-way', true],
+          ['Collision', 'PASS · clear', true],
+          ['Risk bound R⁺', '0.11 ≤ 0.20', true]
+        ]
+      },
+      decision: 'OVERRIDE → i = 5',
+      decisionCls: '',
+      summary: 'Across 400 four-arm trials, CoWAM cuts violation rate from 23% to 13% and raises success from 50% to 61%.'
+    },
+    {
+      id: 'delay',
+      tab: 'Safe Preserve',
+      title: 'Matched-Negative & Delay Guard',
+      context: 'Nominal admissible · margin check Sᵢ − S₀ ≥ τₘ',
+      nominal: {
+        name: 'Nominal (i = 0)',
+        badge: 'Kept',
+        badgeCls: 'win',
+        checks: [
+          ['Contracts g₀', 'PASS · all', true],
+          ['Risk bound R₀⁺', '0.09 ≤ 0.20', true],
+          ['Utility U₀⁻', '0.78', true],
+          ['Override?', 'No · valid', true]
+        ]
+      },
+      alt: {
+        name: 'Best Alt (i = 2)',
+        badge: 'Rejected',
+        badgeCls: 'pass',
+        checks: [
+          ['Contracts g₂', 'PASS', true],
+          ['Risk bound R₂⁺', '0.14 ≤ 0.20', true],
+          ['Margin S₂−S₀', '0.04 < 0.12', false],
+          ['Gate verdict', 'Low margin', false]
+        ]
+      },
+      decision: 'PRESERVE → i = 0',
+      decisionCls: 'preserve',
+      summary: 'When the nominal action is already valid and no alternative clears the margin gate, CoWAM preserves it (97.2% negative preservation).'
+    }
+  ],
+
   // Table 1: Coordination-valid intervention (150 positive opportunities, 180 matched negatives)
   eventChart: {
-    methods: ['Policy\nTop-1', 'Future-\nConsensus', 'Static\nGate', 'Selective\nControl', 'Contract-\nonly', 'RGB-D\nSelector', 'CoWAM'],
+    methods: ['Policy\nTop-1', 'Future-\nCons.', 'Static\nGate', 'Select.\nCtrl.', 'Contract\nonly', 'RGB-D\nSelect.', 'CoWAM'],
+    fullNames: ['Policy Top-1', 'Future-Consensus', 'Static collision gate', 'Selective Control', 'Contract-only', 'RGB-D selector', 'CoWAM (Ours)'],
     valid: [61.3, 67.3, 64.0, 74.7, 76.7, 84.0, 93.3],
     falseRate: [0.0, 62.2, 21.7, 10.0, 11.1, 5.6, 2.8],
     harmRate: [0.0, 8.9, 4.4, 1.1, 1.7, 1.1, 0.6],
