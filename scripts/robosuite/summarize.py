@@ -1,31 +1,44 @@
-"""Recompute the six-method table from paired robosuite episode outcomes."""
+"""Validate and summarize paired episodes from a local robosuite run."""
 
 import argparse
 import csv
+import json
 from pathlib import Path
 
 TASKS = ("SyncLift", "SyncCarry", "AlignedInsert")
 METHODS = ("Policy Top-1", "WAV", "FWM", "FIDeL", "PPGuide", "CoWAM")
 SEEDS = range(2000, 2050)
-EPISODES = Path(__file__).with_name("episodes.csv")
+RUN_LABELS = {
+    "WAV (NeurIPS 2026)": "WAV",
+    "FWM (NeurIPS 2026)": "FWM",
+    "FIDeL (ICRA 2026)": "FIDeL",
+    "PPGuide (ICRA 2026)": "PPGuide",
+    "CoWAM (Ours)": "CoWAM",
+}
 
 
 def summarize(path: Path) -> dict[str, dict[str, int | float]]:
     expected = {(task, seed) for task in TASKS for seed in SEEDS}
     outcomes = {method: {} for method in METHODS}
     with path.open(newline="", encoding="utf-8") as stream:
-        for line, row in enumerate(csv.DictReader(stream), start=2):
+        if path.suffix.lower() == ".json":
+            records = json.load(stream)["episodes"]
+        else:
+            records = csv.DictReader(stream)
+        for index, row in enumerate(records, start=1):
+            if row["method"] == "Proposer Clean-Mode":
+                continue
             key = (row["task"], int(row["seed"]))
-            method = row["method"]
+            method = RUN_LABELS.get(row["method"], row["method"])
             if method not in outcomes or key not in expected or key in outcomes[method]:
-                raise ValueError(f"Unexpected or duplicate episode at line {line}: {method} {key}")
+                raise ValueError(f"Unexpected or duplicate record {index}: {method} {key}")
             success, violation, decisions, overrides = (
                 int(row[name]) for name in ("success", "viol_any", "n_decisions", "n_overrides")
             )
             if success not in (0, 1) or violation not in (0, 1):
-                raise ValueError(f"Invalid episode flag at line {line}")
+                raise ValueError(f"Invalid episode flag at record {index}")
             if decisions <= 0 or not 0 <= overrides <= decisions:
-                raise ValueError(f"Invalid decision counts at line {line}")
+                raise ValueError(f"Invalid decision counts at record {index}")
             outcomes[method][key] = (success, violation, decisions, overrides)
 
     for method, entries in outcomes.items():
@@ -52,9 +65,9 @@ def summarize(path: Path) -> dict[str, dict[str, int | float]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv", nargs="?", type=Path, default=EPISODES)
-    results = summarize(parser.parse_args().csv)
-    print("Successes per task (/50), pooled successes, violations and harms (/150).")
+    parser.add_argument("report", type=Path, help="Local results.json or an episode CSV")
+    results = summarize(parser.parse_args().report)
+    print(f"Episodes per task: {len(SEEDS)}; per method: {len(TASKS) * len(SEEDS)}.")
     print(
         f"{'Method':<14} {'SyncLift':>8} {'SyncCarry':>10} {'AlignedInsert':>14} "
         f"{'Pooled':>8} {'Viol.':>6} {'Harm':>6} {'Override':>9}"

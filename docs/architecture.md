@@ -42,7 +42,7 @@ they enter persisted datasets or selector APIs.
 
 Start with the [Lift Pot example](../examples/lift_pot.py) to see how
 [`audit_event_contract`](../cowam/event_conditioned_coordination.py) checks a
-trajectory. The [robosuite benchmark](../benchmarks/robosuite_coord/) is a
+trajectory. The [robosuite benchmark](../scripts/robosuite/) is a
 standalone implementation using simulator state and predicted mid-chunk and
 end-of-chunk states. The main runtime is organized as follows:
 

@@ -48,8 +48,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .title .brand{display:block;width:max-content;font-size:118px;font-weight:750;
   background:linear-gradient(175deg,#ffd3bf 0%,#ff8263 43%,#da4e35 90%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
-.title .subtitle{display:block;margin-top:18px;max-width:650px;font-size:36px;font-weight:700;
+.title .subtitle{display:block;margin-top:18px;width:max-content;max-width:112%;font-size:36px;font-weight:700;
   color:var(--text);line-height:1.16;text-wrap:balance}
+.title .subtitle span{display:block}
 .authors,.affils{display:flex;flex-wrap:wrap;align-items:baseline}
 .authors{margin:28px 0 0;gap:3px 18px;max-width:570px;font-size:18px;line-height:1.55;color:#fff9f4}
 .authors span{white-space:nowrap}
@@ -278,10 +279,11 @@ body:has(.lightbox.is-open){overflow:hidden}
   .btn{font-size:14px;padding:9px 11px}
 }
 @media (min-width:901px) and (max-width:1330px){
+  .title .subtitle{font-size:30px}
   .btn{padding:9px 9px;font-size:13px;gap:5px}
 }
 @media (max-width:1190px){
-  .title .brand{font-size:84px}.title .subtitle{font-size:29px}
+  .title .brand{font-size:84px}.title .subtitle{font-size:27px}
   .paper-layout{width:93%}.eyebrow{font-size:16px}
   .authors{font-size:15px}.affils{font-size:13px}
   .links{gap:6px}
@@ -296,6 +298,7 @@ body:has(.lightbox.is-open){overflow:hidden}
   h2{font-size:31px}.section-subtitle{font-size:20px}
 }
 @media (min-width:901px) and (max-width:1020px){
+  .title .subtitle{font-size:22px}
   .links .btn{padding-inline:6px}
   .links .btn svg{width:16px;height:16px}
 }
@@ -304,7 +307,7 @@ body:has(.lightbox.is-open){overflow:hidden}
   .paper-layout{width:calc(100% - 36px);grid-template-columns:minmax(0,1fr);text-align:center}
   .paper-inner{display:contents}
   .paper-inner>*{position:relative;z-index:1}
-  .title .brand{margin:auto}.title .subtitle{margin:12px auto 0}
+  .title .brand{margin:auto}.title .subtitle{margin:12px auto 0;max-width:100%}
   .workcell{grid-row:3;width:min(108%,520px);margin:10px 0}
   .authors,.affils,.links{justify-content:center;margin-inline:auto}
   .authors{margin-top:6px;font-size:16px}
@@ -357,8 +360,14 @@ body:has(.lightbox.is-open){overflow:hidden}
   .ctx-bar{font-size:12px}
   .ctx-window b,.ctx-lat b{font-size:28px;white-space:nowrap}
 }
+@media (max-width:500px){
+  .title .subtitle{font-size:20px}
+}
+@media (max-width:420px){
+  .title .subtitle{font-size:18px}
+}
 @media (max-width:370px){
-  .title .brand{font-size:58px}.title .subtitle{font-size:21px}
+  .title .brand{font-size:58px}.title .subtitle{font-size:15px}
   .links .btn{padding-inline:8px}
   .ctx-window b,.ctx-lat b{font-size:23px}
   .stat b{font-size:23px}.ctx-ticks{font-size:10px}

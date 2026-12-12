@@ -402,7 +402,7 @@ class BimanualCoordTask:
             return bool(self.inserted and no_hard_viol)
 
     def expert_action(self, valid_mode: int = 0) -> np.ndarray:
-        """100%-reliable multimodal closed-loop scripted MuJoCo expert controller.
+        """Multimodal closed-loop scripted MuJoCo expert controller.
 
         valid_mode in {0, 1}: TWO equally valid, physically distinct coordinated modes:
           - SyncLift:      mode 0 = synchronized lift w/ -X arc (-0.06m), mode 1 = +X arc (+0.06m)
