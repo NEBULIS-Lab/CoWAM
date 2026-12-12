@@ -13,8 +13,17 @@ from cowam.learned.dual_source_evaluation import (
     collect_dual_source_predictions,
     evaluate_dual_source_split,
 )
-from cowam.learned.evaluation import prediction_records
+from cowam.learned.evaluation import binary_metrics, prediction_records
 from cowam.learned.model import LearnedCoWAMConfig, LeWorldModelCoWAM
+
+
+@pytest.mark.filterwarnings("error:No positive class")
+def test_event_without_positives_keeps_first_threshold_on_f1_tie() -> None:
+    metrics = binary_metrics(np.zeros(3), np.array([0.7, 0.2, 0.4]))
+    assert metrics["auroc"] is None and metrics["auprc"] is None
+    assert metrics["threshold"] == 0.2
+    assert metrics["f1"] == 0.0
+    assert metrics["false_positive_rate"] == 1.0
 
 
 class _Groups:

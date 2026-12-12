@@ -1,0 +1,8 @@
+# Standalone robosuite environment, tested with Python 3.10.
+robosuite==1.4.0
+mujoco==3.3.2
+numpy==1.26.4
+scipy==1.15.3
+numba==0.64.0
+opencv-python==4.11.0.86
+torch==2.6.0

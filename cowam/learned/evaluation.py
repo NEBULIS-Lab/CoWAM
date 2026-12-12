@@ -47,15 +47,16 @@ def binary_metrics(target: np.ndarray, probability: np.ndarray) -> dict[str, flo
     unique = np.unique(target)
     auroc = float(roc_auc_score(target, probability)) if len(unique) > 1 else None
     auprc = float(average_precision_score(target, probability)) if target.sum() else None
-    precision, recall, thresholds = precision_recall_curve(target, probability)
-    if len(thresholds):
+    if len(unique) == 1 and unique[0] == 0:
+        # Every threshold ties at F1=0. Match the first (lowest) PR threshold.
+        threshold = float(np.min(probability))
+    else:
+        precision, recall, thresholds = precision_recall_curve(target, probability)
         f1_values = 2.0 * precision[:-1] * recall[:-1] / (
             precision[:-1] + recall[:-1] + 1e-12
         )
         best_index = int(np.argmax(f1_values))
         threshold = float(thresholds[best_index])
-    else:
-        threshold = 0.5
     predicted = probability >= threshold
     return {
         "count": int(len(target)),

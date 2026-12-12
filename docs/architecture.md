@@ -27,18 +27,24 @@ separates proposal headroom from selector quality.
 
 ## Core interfaces
 
-The versioned data contracts live in `cowam/schemas.py`:
+The versioned data contracts live in [`cowam/schemas.py`](../cowam/schemas.py):
 
 - `JointActionCandidate` stores a complete multi-agent action chunk.
 - `PredictedFuture` stores action-conditioned future evidence.
 - `CoordinationLabels` stores typed validity outcomes.
-- `CandidateScore` stores calibrated risk and progress estimates.
-- `SelectionDecision` records the selected candidate and fallback behavior.
+- `CoordinationScores` stores six risk estimates, expected progress and uncertainty.
+- `SelectionResult` records the selected ID, ranking, admissible set and fallback reason.
 
 Component-specific objects must be converted at an integration boundary before
 they enter persisted datasets or selector APIs.
 
 ## Implementations
+
+Start with the [Lift Pot example](../examples/lift_pot.py) to see how
+[`audit_event_contract`](../cowam/event_conditioned_coordination.py) checks a
+trajectory. The [robosuite benchmark](../benchmarks/robosuite_coord/) is a
+standalone implementation using simulator state and predicted mid-chunk and
+end-of-chunk states. The main runtime is organized as follows:
 
 - `cowam/proposers`: FastWAM, X-WAM, timing, diversity, and event-diverse
   candidate adapters.

@@ -1,5 +1,19 @@
 # Reproducibility
 
+## Start with a local check
+
+Run these commands from the repository root. The first command uses only
+the Python standard library. The second uses the installed core package.
+
+```bash
+python benchmarks/robosuite_coord/summarize.py
+python -m examples.lift_pot
+```
+
+For training and closed-loop simulation on the three robosuite tasks, use
+the [standalone benchmark instructions](../benchmarks/robosuite_coord/README.md).
+The remaining sections describe the main CoWAM runtime.
+
 ## Environment separation
 
 The project uses explicit component environments:
@@ -15,8 +29,9 @@ records to one CUDA or simulator stack.
 
 ## External resources
 
-Set paths through environment variables. The repository contains no model
-weights, datasets, simulator assets, or machine-specific paths.
+Set paths through environment variables. The public episode table contains
+outcomes, not training trajectories. Obtain model weights, training data and
+simulator assets separately for the integrations you use.
 
 ```bash
 export COWAM_ROBOTWIN_ROOT=/path/to/RoboTwin

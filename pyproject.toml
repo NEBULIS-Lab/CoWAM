@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cowam"
 version = "0.1.0"
-description = "Coordination-valid world action models for multi-agent manipulation"
+description = "Coordination contracts for multi-robot manipulation with world action models"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -14,6 +14,12 @@ dependencies = [
   "PyYAML>=6",
   "scipy>=1.10",
 ]
+
+[project.urls]
+Homepage = "https://nebulis-lab.github.io/CoWAM/"
+Repository = "https://github.com/NEBULIS-Lab/CoWAM"
+Issues = "https://github.com/NEBULIS-Lab/CoWAM/issues"
+Paper = "https://arxiv.org/abs/2608.02578"
 
 [project.optional-dependencies]
 learned = [
