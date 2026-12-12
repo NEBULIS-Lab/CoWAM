@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CoWAM: Coordination Contracts for Selective Policy Intervention with WAMs</title>
 <meta name="description" content="CoWAM turns predicted futures from frozen World Action Models into checkable coordination contracts for conservative multi-arm selective policy intervention.">
+<meta name="author" content="Shuaijun Liu, Qifu Wen, Shuyang Hao, Qi Luo, Chenglong Zhang, Feiyang You, Chengyu Wu, Ningxin Su">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CoWAM: Coordination Contracts for Selective Policy Intervention with WAMs">
 <meta property="og:description" content="Predict the joint future. Verify the contract. Intervene conservatively.">
@@ -37,14 +38,29 @@
 <!-- ═════════════ PAPER HEADER ═════════════ -->
 <header id="paper" class="paper">
   <canvas id="tiles" aria-hidden="true"></canvas>
+  <div class="paper-layout">
   <div class="paper-inner">
     <p class="eyebrow">Multi-Robot Coordination · Cooperative Manipulation · World Action Models</p>
     <h1 class="title">
       <span class="brand">CoWAM</span>
       <span class="subtitle">Coordination Contracts for Selective Policy Intervention with WAMs</span>
     </h1>
-    <p class="authors"><span class="author">Anonymous Authors</span></p>
-    <p class="affils"><span class="venue-badge">Under Double-Blind Review</span></p>
+    <p class="authors">
+      <span>Shuaijun Liu<sup>1</sup></span>
+      <span>Qifu Wen<sup>2,3</sup></span>
+      <span>Shuyang Hao<sup>1</sup></span>
+      <span>Qi Luo<sup>1</sup></span>
+      <span>Chenglong Zhang<sup>1</sup></span>
+      <span>Feiyang You<sup>1</sup></span>
+      <span>Chengyu Wu<sup>1</sup></span>
+      <span>Ningxin Su<sup>1,*</sup></span>
+    </p>
+    <div class="affils">
+      <span><sup>1</sup> The Hong Kong University of Science and Technology (Guangzhou)</span>
+      <span><sup>2</sup> Boston University</span>
+      <span><sup>3</sup> Shanghai Jiao Tong University</span>
+      <span class="corresponding"><sup>*</sup> Corresponding author</span>
+    </div>
     <div class="links">
       <a class="btn" data-link="paper"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Paper</a>
       <a class="btn" data-link="code"><svg viewBox="0 0 24 24" class="fill"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.84c.85 0 1.7.11 2.5.33 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a>
@@ -53,6 +69,11 @@
       <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M8 4H5v16h3M16 4h3v16h-3M9 12h6"/></svg>BibTeX</a>
     </div>
   </div>
+  <div class="workcell" role="img" aria-label="Four-arm illustration: two robots load a carrot and a tomato, then the other two carry the pot to the burner."></div>
+  </div>
+  <button type="button" id="motionToggle" hidden aria-controls="tiles" aria-label="Pause animation">
+    <img alt="" width="17" height="17">
+  </button>
   <a class="paper-down" href="#highlights" aria-label="Continue"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
 </header>
 
@@ -74,7 +95,7 @@
 
 <!-- ═════════════ ABSTRACT ═════════════ -->
 <section id="abstract" class="section">
-  <div class="wrap narrow">
+  <div class="wrap">
     <p class="kicker" data-reveal>Abstract</p>
     <p class="abstract" data-reveal>World Action Models (WAMs) augment robot policies with action-conditioned predicted futures, but a plausible future alone does not justify changing the joint action that a multi-arm policy would execute. We present <b>CoWAM</b>, a selective intervention layer that expresses synchronization, role compatibility, and collision convergence as <em>coordination contracts</em>. Each contract combines typed admissibility checks with event-conditioned verification and calibrated intervention gates. CoWAM preserves the nominal action unless an alternative satisfies every active obligation and provides a clear, low-risk improvement; when the nominal action is also inadmissible, it invokes a predefined abstention fallback. All selectors share identical candidate pools and commit before outcome labeling, separating selection from proposal quality. Across eight simulated bimanual tasks, CoWAM improves coordination-valid selection by 16.7 percentage points over contracts alone and raises closed-loop success by 9.6 points over the strongest selective baseline, with harmful interventions below 1%. It also attains the highest closed-loop success against four recent verification and guidance methods, outperforms Selective Control by 11.9 and 11.0 points on dual- and four-arm physical tasks (1,040 trials), and reduces non-beneficial overrides under delay in three- and four-arm simulation. These results establish coordination contracts as an effective interface for conservative policy intervention with predicted futures.</p>
   </div>
@@ -111,7 +132,7 @@
 
     <figure class="fig-card mt" data-reveal>
       <div class="fig-stage light" data-zoom data-caption="CoWAM overview and method framework: frozen multi-arm proposer and WAM produce a shared world-action candidate pool evaluated by typed coordination contracts, event-conditioned ensemble verification, and an all-must-pass selective intervention gate.">
-        <img src="static/images/fig_method_overview.png" alt="CoWAM overview and method framework" loading="lazy">
+        <img src="static/images/fig_method_overview.png" width="3528" height="2176" alt="CoWAM architecture: shared candidates, coordination contracts, event-conditioned verifier ensemble and selective intervention gate" loading="lazy">
         <span class="zoom-hint">Click to zoom</span>
       </div>
       <figcaption>
@@ -349,13 +370,16 @@
 
 <!-- ═════════════ CITATION ═════════════ -->
 <section id="bibtex" class="section">
-  <div class="wrap narrow">
+  <div class="wrap">
     <div class="head" data-reveal><p class="kicker">Citation</p><h2>BibTeX</h2></div>
-    <div class="bib" data-reveal><button type="button" id="bibCopy">Copy</button><pre id="bibText">@inproceedings{anonymous2027cowam,
-  title     = {CoWAM: Coordination Contracts for Selective Policy Intervention with WAMs},
-  author    = {Anonymous Authors},
-  booktitle = {Under Double-Blind Review},
-  year      = {2027}
+    <div class="bib" data-reveal><button type="button" id="bibCopy">Copy</button><pre id="bibText">@misc{liu2026cowam,
+  title         = {{CoWAM}: Coordination Contracts for Selective Policy Intervention with {WAMs}},
+  author        = {Shuaijun Liu and Qifu Wen and Shuyang Hao and Qi Luo and
+                   Chenglong Zhang and Feiyang You and Chengyu Wu and Ningxin Su},
+  year          = {2026},
+  eprint        = {2608.02578},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2608.02578}
 }</pre></div>
   </div>
 </section>
@@ -364,14 +388,14 @@
 <footer class="footer">
   <div class="wrap">
     <p><b>CoWAM</b> · Coordination Contracts for Selective Policy Intervention with WAMs</p>
-    <p class="muted">Anonymous project page for double-blind review. All quantitative tables and qualitative figures are taken directly from the manuscript.</p>
+    <p class="muted">Shuaijun Liu et al. &middot; <a href="https://arxiv.org/abs/2608.02578">arXiv:2608.02578</a></p>
   </div>
 </footer>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure">
   <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close">&times;</button>
   <div class="lightbox-inner">
-    <img id="lightboxImg" src="" alt="">
+    <a id="fullFigure" target="_blank" rel="noopener" aria-label="Open full-resolution figure in new tab"><img id="lightboxImg" alt=""></a>
     <p class="lightbox-cap" id="lightboxCap"></p>
   </div>
 </div>

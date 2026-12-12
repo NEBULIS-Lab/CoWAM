@@ -1,5 +1,15 @@
 # CoWAM
 
+**CoWAM: Coordination Contracts for Selective Policy Intervention with WAMs**<br>
+[Paper (arXiv:2608.02578)](https://arxiv.org/abs/2608.02578) · [Project page](https://nebulis-lab.github.io/CoWAM/)
+
+Shuaijun Liu<sup>1</sup>, Qifu Wen<sup>2,3</sup>, Shuyang Hao<sup>1</sup>, Qi Luo<sup>1</sup>,
+Chenglong Zhang<sup>1</sup>, Feiyang You<sup>1</sup>, Chengyu Wu<sup>1</sup>, Ningxin Su<sup>1,*</sup>
+
+<sup>1</sup> The Hong Kong University of Science and Technology (Guangzhou)<br>
+<sup>2</sup> Boston University · <sup>3</sup> Shanghai Jiao Tong University<br>
+<sup>*</sup> Corresponding author
+
 CoWAM is a coordination-valid world action model framework for multi-agent
 manipulation. It evaluates a fixed pool of complete joint actions through their
 action-conditioned joint futures, verifies typed coordination obligations, and

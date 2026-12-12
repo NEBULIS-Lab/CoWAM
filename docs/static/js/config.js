@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 window.COWAM_CONFIG = {
   links: {
-    paper: '',
+    paper: 'https://arxiv.org/abs/2608.02578',
     code: 'https://github.com/NEBULIS-Lab/CoWAM',
     appendix: ''
   }
