@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#080505">
 <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/css/style.css">
-<noscript><style>[data-reveal]{opacity:1;transform:none}</style></noscript>
+<noscript><style>[data-reveal]{opacity:1;transform:none}img[data-src]{display:none}</style></noscript>
 </head>
 <body>
 
@@ -132,7 +132,8 @@
 
     <figure class="fig-card mt" data-reveal>
       <div class="fig-stage light" data-zoom data-caption="CoWAM overview and method framework: frozen multi-arm proposer and WAM produce a shared world-action candidate pool evaluated by typed coordination contracts, event-conditioned ensemble verification, and an all-must-pass selective intervention gate.">
-        <img src="static/images/fig_method_overview.png" width="3528" height="2176" alt="CoWAM architecture: shared candidates, coordination contracts, event-conditioned verifier ensemble and selective intervention gate" loading="lazy">
+        <img data-src="static/images/fig_method_overview.png" width="3528" height="2176" alt="CoWAM architecture: shared candidates, coordination contracts, event-conditioned verifier ensemble and selective intervention gate">
+        <noscript><img src="static/images/fig_method_overview.png" alt="CoWAM overview and method framework"></noscript>
         <span class="zoom-hint">Click to zoom</span>
       </div>
       <figcaption>
@@ -402,6 +403,6 @@
 
 <script src="static/js/config.js"></script>
 <script src="static/js/data.js"></script>
-<script src="static/js/main.js"></script>
+<script src="static/js/main.js?v=2"></script>
 </body>
 </html>

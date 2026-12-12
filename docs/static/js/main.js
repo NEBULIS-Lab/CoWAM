@@ -64,16 +64,19 @@
     });
   }
 
-  /* Each pixel of a sampled four-arm pose colors one cell of the header grid.
-     Six 8 x 8 atlases cover the 35 phases of the stockpot simulation. */
+  /* The muted clip supplies 256 x 224 cell colors, not a second visible layer.
+     Its 384 poses and loop transition are encoded at the original 18 fps. */
   (function tiles() {
     const cv = $('#tiles'), target = $('.workcell'), toggle = $('#motionToggle');
     if (!cv || !target) return;
     const ctx = cv.getContext('2d');
     const field = document.createElement('canvas'), bg = field.getContext('2d');
-    const W = 256, H = 224, count = 384, fps = 18;
+    const W = 256, H = 224, fps = 18;
     const cell = document.createElement('canvas'), ink = cell.getContext('2d');
-    const sheets = [], accents = [];
+    const accents = [], poster = new Image(), clip = document.createElement('video');
+    clip.muted = clip.playsInline = clip.loop = true;
+    const format = clip.canPlayType('video/mp4; codecs="avc1.64001e"') ? 'mp4' : 'webm';
+    const base = cssVar('--bg');
     let mx = -1, my = -1;
     cv.parentElement.addEventListener('pointermove', e => {
       const rect = cv.getBoundingClientRect();
@@ -81,7 +84,8 @@
       my = (e.clientY-rect.top)*cv.height/rect.height;
     });
     cv.parentElement.addEventListener('pointerleave', () => { mx = -1; });
-    let x, y, pitch, raf = 0, time = 0, last = 0, painted = -1;
+    let x, y, pitch, callback, time = 0, last = 0;
+    const perFrame = typeof clip.requestVideoFrameCallback === 'function';
     let visible = false, paused = reduced;
     const hash = (i, j) => {
       const n = Math.imul(i, 374761393) + Math.imul(j, 668265263);
@@ -100,6 +104,8 @@
       y = (a.top - b.top) * dpr;
       const max = (b.width < 700 ? 18 : 24) * dpr;
       if (!pitch) return;
+      bg.fillStyle = base;
+      bg.fillRect(0,0,cv.width,cv.height);
       accents.length = 0;
       const outer = 2 ** Math.floor(Math.log2(max / pitch));
       const size = outer * pitch;
@@ -120,54 +126,30 @@
         const gap = s * (k === 1 ? .16 : .24);
         bg.fillStyle = noise > .26 ? 'rgba(227,91,61,'+opacity+')' : 'rgba(245,220,210,'+opacity*.42+')';
         bg.fillRect(left+gap/2,top+gap/2,s-gap,s-gap);
-        if (k > 1 || noise > .984) accents.push({left:left+gap/2,top:top+gap/2,side:s-gap,noise,edge});
+        if (k > 1 || noise > .97) {
+          // Stagger diagonal crests by row and let the outer tiles carry the light.
+          const phase = 2*Math.PI*(1.35*left/cv.width + .44*top/cv.height) + noise*.5;
+          const power = edge * (.18 + .82*clamp((distance-.88)*2)) * (.38 + .62*noise);
+          accents.push({left:left+gap/2,top:top+gap/2,side:s-gap,phase,power,noise});
+        }
       }
       for (let i = -Math.ceil(x/size)*outer; x+i*pitch < cv.width; i+=outer) {
         for (let j = -Math.ceil(y/size)*outer; y+j*pitch < cv.height; j+=outer) tile(i,j,outer);
       }
-      // Apply even gutters at atlas resolution to avoid subpixel shimmer.
+      // Draw even gutters at four samples per cell to avoid subpixel shimmer.
       cell.width = W*4;
       cell.height = H*4;
       ink.imageSmoothingEnabled = false;
       ctx.imageSmoothingQuality = 'high';
-      painted = -1;
       ctx.drawImage(field,0,0);
       paint();
     }
 
-    function sheet(i) {
-      if (!sheets[i]) {
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => { if (i === 0) toggle.hidden = false; paint(); };
-        img.src = 'static/images/flow-' + i + '.webp';
-        sheets[i] = img;
-      }
-      return sheets[i].naturalWidth ? sheets[i] : null;
-    }
-    function stamp(frame, alpha) {
-      const image = sheets[Math.floor(frame / 64)];
-      ink.globalAlpha = alpha;
-      ink.drawImage(image,frame%8*W,Math.floor(frame%64/8)*H,W,H,0,0,cell.width,cell.height);
-    }
     function paint() {
-      const step = Math.floor(time*fps/1000);
-      if (step === painted) return;
-      const n = Math.min(step,count-1);
-      const index = Math.floor(n / 64);
-      if (!sheet(index)) return;
-      if (!paused && n%64 >= 20) {
-        sheet((index + 1) % 6);
-        // Only keep the current and next decoded atlases on small screens.
-        if (innerWidth < 900) sheets[(index+5)%6] = null;
-      }
+      const frame = clip.readyState >= 2 ? clip : poster;
+      if (frame === poster && !poster.naturalWidth) return;
       ink.clearRect(0,0,cell.width,cell.height);
-      // Hold the seated pot briefly, then dissolve back to the initial pose.
-      const reset = clamp((step-count-8)/12);
-      if (reset && !sheet(0)) return;
-      stamp(n, 1-reset);
-      if (reset) stamp(0,reset);
-      ink.globalAlpha = 1;
+      ink.drawImage(frame,0,0,cell.width,cell.height);
       ink.globalCompositeOperation = 'destination-out';
       ink.fillStyle = pitch < 2 ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.52)';
       ink.beginPath();
@@ -175,32 +157,40 @@
       for (let j=0;j<cell.height;j+=4) ink.rect(0,j,cell.width,1);
       ink.fill();
       ink.globalCompositeOperation = 'source-over';
-      ctx.clearRect(0,0,cv.width,cv.height);
       ctx.drawImage(field,0,0);
       ctx.fillStyle = '#eb6442';
-      const sweep = (step % 202) / 202 * 1.4 - .2;
-      for (const {left,top,side,noise,edge} of accents) {
-        const light = Math.max(0,1-7*Math.abs(left/cv.width-sweep));
+      const travel = time / 740;
+      for (const {left,top,side,phase,power,noise} of accents) {
+        const wave = .5 + .5*Math.cos(phase-travel);
+        const pulse = .5 + .5*Math.sin(phase*2+13*noise+time/480);
         const hover = mx < 0 ? 0 : Math.max(0,1-((left-mx)**2+(top-my)**2)/(cv.width*.12)**2);
-        if (light || hover) {
-          ctx.globalAlpha = (.08*light + .22*hover)*noise*edge;
-          ctx.fillRect(left,top,side,side);
-        }
+        const alpha = power*(.26*wave**4 + .11*pulse**5 + .25*hover);
+        if (alpha < .006) continue;
+        ctx.globalAlpha = alpha;
+        ctx.fillRect(left,top,side,side);
       }
       ctx.globalAlpha = 1;
+      // Black in the clip is transparent to the underlying, continuous tile field.
+      ctx.globalCompositeOperation = 'lighten';
       ctx.drawImage(cell,x,y,W*pitch,H*pitch);
-      painted = step;
+      ctx.globalCompositeOperation = 'source-over';
     }
+
+    // Match each decoded frame once; use a throttled clock on older browsers.
     function tick(now) {
-      if (last && painted === Math.floor(time*fps/1000)) {
-        time = (time + Math.min(100,now-last)) % ((count+20)*1000/fps);
+      if (perFrame || !last || now-last >= 1000/fps) {
+        if (last) time += Math.min(100,now-last);
+        last = now;
+        paint();
       }
-      last = now;
-      paint();
-      raf = requestAnimationFrame(tick);
+      callback = perFrame ? clip.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
     }
     function sync() {
-      cancelAnimationFrame(raf);
+      if (callback !== undefined) {
+        if (perFrame) clip.cancelVideoFrameCallback(callback);
+        else cancelAnimationFrame(callback);
+        callback = undefined;
+      }
       last = 0;
       const text = paused ? 'Play animation' : 'Pause animation';
       toggle.title = text;
@@ -208,8 +198,24 @@
       const icon = toggle.querySelector('img');
       const src = paused ? 'static/images/play.svg' : 'static/images/pause.svg';
       if (icon.getAttribute('src') !== src) icon.src = src;
-      if (!paused && visible && !document.hidden) raf = requestAnimationFrame(tick);
+      if (paused || !visible || document.hidden) {
+        clip.pause();
+        return;
+      }
+      if (!clip.src) clip.src = 'static/images/flow.' + format;
+      clip.play().catch(e => {
+        // A visibility change can cancel a pending play. Keep the poster usable
+        // when the browser requires a manual start instead.
+        if (e.name === 'AbortError') return;
+        paused = true;
+        sync();
+      });
+      tick(performance.now());
     }
+    const ready = () => { toggle.hidden = false; paint(); };
+    poster.onload = ready;
+    poster.src = 'static/images/flow-still.webp';
+    clip.addEventListener('loadeddata',ready);
     toggle.addEventListener('click', () => { paused = !paused; sync(); });
     document.addEventListener('visibilitychange',sync);
     const resize = new ResizeObserver(layout);
@@ -584,6 +590,10 @@
   }
   $$('.fig-stage[data-zoom]').forEach(stage => {
     const img = stage.querySelector('img');
+    // Native lazy loading can fetch the full overview while the hero is still visible.
+    if (img.dataset.src) {
+      onView(stage.closest('section'), () => { img.src = img.dataset.src; }, 0);
+    }
     stage.tabIndex = 0;
     stage.setAttribute('role', 'button');
     stage.setAttribute('aria-label', 'Enlarge: ' + img.alt);
@@ -595,7 +605,7 @@
     });
     stage.addEventListener('click', () => {
       lastStage = stage;
-      $('#fullFigure').href = lbImg.src = img.src;
+      $('#fullFigure').href = lbImg.src = img.dataset.src || img.src;
       lbImg.alt = img.alt;
       lbImg.classList.toggle('is-dark', stage.classList.contains('dark'));
       lbCap.textContent = stage.dataset.caption || img.alt;
