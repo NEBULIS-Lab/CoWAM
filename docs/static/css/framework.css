@@ -1,13 +1,14 @@
 /* Figure 2: the page itself is the canvas. */
 .cw {
-  --cw-bg:var(--bg); --cw-ink:var(--text); --cw-muted:var(--secondary);
-  --cw-wire:#b9aca8; --cw-line:#78645d; --cw-red:var(--number);
-  --cw-brick:var(--g); --cw-teal:#94c5c6; --cw-green:#9acdb2;
+  --cw-bg:var(--bg); --cw-ink:var(--text); --cw-muted:#c3b9b2;
+  --cw-wire:#a6a5aa; --cw-line:#655f60; --cw-brick:var(--g); --cw-red:#e18770;
+  --cw-blue:#8fafc8; --cw-sage:#98b5a3; --cw-violet:#b1a4c5; --cw-gold:#cdb38a;
   --cw-inactive:.38;
   scroll-margin-top:84px; color:var(--cw-ink);
 }
 [data-theme="light"] .cw {
-  --cw-wire:#746760; --cw-line:#ab9890; --cw-teal:#286371; --cw-green:#226446;
+  --cw-muted:#655e59; --cw-wire:#73767c; --cw-line:#c1bdb9; --cw-red:#b54a36;
+  --cw-blue:#4c718d; --cw-sage:#476f59; --cw-violet:#78658f; --cw-gold:#896636;
   --cw-inactive:.40;
 }
 .cw-symbols {position:absolute}
@@ -20,7 +21,7 @@
 .cw:not(.cw-paused) [data-beat]:not(.cw-live) {opacity:var(--cw-inactive)}
 .cw [data-beat]:focus-within {opacity:1}
 .cw-case {cursor:pointer}
-.cw-case:is(:hover,:focus-visible) rect {stroke-width:2;stroke-opacity:1;fill-opacity:.22}
+.cw-case:is(:hover,:focus-visible) rect {stroke-width:2;stroke-opacity:1;fill-opacity:.14}
 .cw-case:focus-visible {outline:2px solid var(--cw-red)}
 .cw-packet,.cw-switch-alt,.cw-scan,.cw-trace {opacity:0}
 .cw-packet {pointer-events:none}
@@ -41,8 +42,8 @@
   .cw-svg [data-beat] {transition:none}
 }
 @keyframes cw-unit {
-  0%,45%,100%{fill-opacity:.10;stroke-opacity:.6}
-  16%{fill-opacity:.42;stroke-opacity:1}
+  0%,45%,100%{fill-opacity:.06;stroke-opacity:.75}
+  16%{fill-opacity:.26;stroke-opacity:1}
 }
 @keyframes cw-flow {
   0%{stroke-dashoffset:12;opacity:0}
