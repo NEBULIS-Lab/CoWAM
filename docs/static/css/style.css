@@ -71,16 +71,23 @@ button{font:inherit;color:inherit;cursor:pointer}
   #themeToggle:hover .moon{transform:rotate(-12deg)}
 }
 .nav{position:fixed;top:14px;left:50%;transform:translate(-50%,calc(-100% - 28px));opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;gap:20px;padding:10px 12px 10px 20px;
-  border-radius:999px;border:1px solid var(--line2);background:var(--nav);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  --nav-edge:#e18b74cc;--nav-accent:#ff987f;--nav-surface:rgba(37,23,22,.96);
+  border-radius:999px;border:1px solid var(--nav-edge);background:var(--nav-surface);box-shadow:0 5px 18px #0005;
+  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
   transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .35s ease;max-width:calc(100% - 232px)}
+[data-theme="light"] .nav{--nav-edge:#ba543bc7;--nav-accent:#a53321;--nav-surface:rgba(255,255,255,.97);box-shadow:0 4px 16px #5920111a}
 .nav.is-on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .nav-toggle{display:none}
 @media (min-width:901px){.nav:not(.is-on){visibility:hidden}}
-.nav-brand{font-weight:750;color:var(--g);letter-spacing:.02em;white-space:nowrap}
+.nav-brand{font-weight:750;color:var(--nav-accent);letter-spacing:.02em;white-space:nowrap}
 .nav-links{display:flex;gap:16px;font-size:14px;overflow-x:auto;scrollbar-width:none}
 .nav-links::-webkit-scrollbar{display:none}
-.nav-links a{color:var(--muted);white-space:nowrap;transition:color .2s}
-.nav-links a:hover,.nav-links a.is-active{color:var(--text)}
+.nav-links a{color:var(--copy);white-space:nowrap;transition:color .2s}
+.nav-links a:is(:hover,:focus-visible,.is-active){color:var(--nav-accent)}
+@media(min-width:901px){
+  .nav-links a.is-active{position:relative}
+  .nav-links a.is-active::after{content:"";position:absolute;bottom:0;left:15%;right:15%;height:2px;border-radius:1px;background:currentColor}
+}
 .nav-pill{display:flex;align-items:center;gap:6px;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--gdim);color:var(--glight);border:1px solid rgba(216,90,66,.35);white-space:nowrap;transition:background .2s}
 .nav-pill:hover{background:rgba(216,90,66,.26)}
 .nav-pill svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -423,9 +430,10 @@ body:has(.lightbox.is-open){overflow:hidden}
   .nav-brand{font-size:15px;line-height:42px;padding-right:16px}
   .nav-toggle[aria-expanded=true] ~ .nav-links{position:absolute;top:calc(100% + 8px);left:0;display:flex;
     flex-direction:column;gap:0;min-width:186px;max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain;
-    border:1px solid var(--line2);border-radius:var(--radius);background:var(--panel);box-shadow:var(--tip-shadow);padding:6px}
+    border:1px solid var(--nav-edge);border-radius:var(--radius);background:var(--panel);box-shadow:var(--tip-shadow);padding:6px}
   .nav-links a{padding:10px 14px;font-size:15px;border-radius:10px;color:var(--text)}
-  .nav-links a:is(.is-active,:hover,:focus-visible){color:var(--glight);background:var(--gdim)}
+  .nav-links a:is(.is-active,:hover,:focus-visible){color:var(--nav-accent);background:var(--gdim)}
+  .nav-links a.is-active{box-shadow:inset 3px 0 var(--nav-accent)}
   #coco{--pet-size:80px;--pet-bottom:8px}
   .footer{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
   .paper{min-height:0;padding:72px 0 80px}
