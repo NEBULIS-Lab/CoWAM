@@ -1,5 +1,5 @@
-/* Physical deployment. The photograph is from the hardware evaluation;
-   the targets, checks and control traces are illustrative, not recorded trials. */
+/* Physical deployment. Targets, checks and joint commands illustrate the
+   decision rule; they are not measurements from an individual trial. */
 'use strict';
 window.COWAM_PHYSICAL = function ({
   at,times,text,math,sub,name,rect,dot,path,glyph,motion,op,lock,tokens,tick,timing,
@@ -27,11 +27,13 @@ window.COWAM_PHYSICAL = function ({
 
   function observation() {
     const camera = rect(0,0,38,14,7,'blue',.12,1)+dot(7,7,3,'blue')+dot(19,7,2,'ink')+dot(31,7,3,'blue');
-    const photo = '<svg width="150" height="150" viewBox="6 470 436 436" overflow="hidden">'+
-      '<image href="static/images/fig_real_four_arm.jpg" width="1800" height="915"/></svg>';
+    const sensor=at(56,44,camera)+
+      path('M62 61L19 79M88 61L131 79','blue',1.4,'stroke-dasharray="3 4"')+
+      at(75,139,'<g transform="scale(.8)">'+workcell(false,true)+'</g>')+
+      path('M5 82V195','red',2.7,'class="cw-scan" style="--span:140px"');
     return heading('PiPER observations',0)+
-      at(0,49,photo+path('M1 1V149','brick',3,'class="cw-scan" style="--span:148px"'),'clip-path="url(#piper-frame)"')+
-      timing(169,50,0,camera+name(48,13,'D455','blue',16)+label(0,40,'Multi-view RGB-D'))+
+      sensor+
+      timing(169,50,0,name(0,13,'RealSense D455','blue',16)+label(0,39,'640 × 480 RGB-D'))+
       timing(169,118,.5,name(0,0,'Proprioception','ink',16)+label(0,23,'All arm joint states'))+
       timing(169,169,1,name(0,0,'Instruction','ink',16)+label(0,23,'“Sort the fruit.”'))+
       rule(334,215)+label(0,242,'Dual-arm or four-arm workcell','ink',17)+
@@ -48,7 +50,8 @@ window.COWAM_PHYSICAL = function ({
         const y=85+i*15;
         const start=85+[4,0,6,2,5,3,7,1][i]*15;
         const d='M10 '+start+'C82 '+start+' 54 '+y+' 134 '+y;
-        return timing(0,0,.14*i,dot(10,start,3.6,colors[i])+path(d,colors[i],1.8))+
+        return dot(10,start,3.6,colors[i])+path(d,colors[i],1.8,
+          'pathLength="1" class="cw-tick" style="--wait:'+(.14*i)+'s"')+
           math(159,y+4,a(i),16,colors[i])+
           tokens(185,y-5,177,11,1,11,colors[i],i);
       })+rule(370,215)+label(0,242,'8 chunks','ink',17)+label(104,242,'14D (2 arms)  /  28D (4 arms)')+
@@ -94,7 +97,7 @@ window.COWAM_PHYSICAL = function ({
     return ['M'+sx*72+' '+sy*61+'L'+ex+' '+ey+'L'+gx+' '+gy,
       'translate('+ex+' '+ey+')','translate('+gx+' '+gy+') rotate('+angle+')'];
   }
-  function workcell(conflict) {
+  function workcell(conflict,observed=false) {
     const c=conflict?'red':'sage';
     const fruit=targets.map(([x,y],i)=>at(x,y,
       dot(0,0,8,i%2?'gold':'red')+glyph('M0-7Q-1-14 7-12Q7-7 0-7Z','sage')+
@@ -103,10 +106,10 @@ window.COWAM_PHYSICAL = function ({
     return rect(-88,-75,176,150,8,'wire',.04,.58)+
       rect(-47,-36,94,72,7,'line',.12,.8)+fruit+
       times(4,i=>{
-        const [d,joint,grip]=pose(i,conflict,1);
+        const [d,joint,grip]=pose(i,conflict,observed?0:1);
         const base=dot(i%2?72:-72,i<2?-61:61,10,'wire');
-        const armColor=i<2?c:'blue';
-        return '<g data-arm="'+i+'" data-conflict="'+Number(conflict)+'">'+base+
+        const armColor=observed?'wire':i<2?c:'blue';
+        return (observed?'<g>':'<g data-arm="'+i+'" data-conflict="'+Number(conflict)+'">')+base+
           path(d,'bg',12)+path(d,armColor,7)+
           '<g transform="'+joint+'">'+dot(0,0,6,armColor)+dot(0,0,2,'bg')+'</g>'+
           '<g transform="'+grip+'">'+dot(0,0,4,'ink')+
@@ -245,8 +248,7 @@ window.COWAM_PHYSICAL = function ({
   }
 
   return {
-    id:'piper',state,phases,scene,bind,
-    defs:()=>defs()+'<defs><clipPath id="piper-frame"><rect width="150" height="150" rx="9"/></clipPath></defs>',
+    id:'piper',state,phases,scene,bind,defs,
     title:'CoWAM on physical PiPER robots',
     description:'The frozen policy proposes eight joint actions. UniWAM forecasts their consequences. CoWAM checks coordination, filters alternatives and sends one synchronized command to all arms. The sorting decisions are illustrative.',
     note:()=>state.phase===6?outcomes[state.example][1]:phases[state.phase][1],

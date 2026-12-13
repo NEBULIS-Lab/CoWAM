@@ -347,16 +347,26 @@
   function mount(host, build, dur = 1100) {
     if (!host) return;
     const c = { host, shown: false };
-    c.draw = () => { host.querySelectorAll('svg').forEach(n => n.remove()); c.set = build(host, Math.max(280, host.clientWidth)); c.set(c.shown ? 1 : 0); };
+    c.draw = () => {
+      const tip = host.querySelector('.tip');
+      if (tip) tip.style.opacity = 0;
+      host.querySelectorAll('svg').forEach(n => n.remove());
+      c.set = build(host, Math.max(256, host.clientWidth));
+      c.set(c.shown ? 1 : 0);
+    };
     c.draw(); mounted.push(c);
     onView(host, () => { c.shown = true; animate(dur, p => c.set(p)); });
   }
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => mounted.forEach(c => c.draw()), 160); });
 
-  function lineChart(host, { labels, series, min, max, ticks, xTitle, notes = [], tipTitle }) {
+  // The two charts in each pair share the same plotting area and baseline.
+  function plotFrame(W) {
+    return { H: Math.round(clamp(W * .60, 286, 330)), L: 41, R: 20, T: 24, B: 52 };
+  }
+  function lineChart(host, { labels, series, min, max, ticks, xTitle, tipTitle }) {
     mount(host, (host, W) => {
-      const H = Math.round(clamp(W * .58, 255, 320)), L = 40, R = 18, T = 26, B = 50;
+      const { H, L, R, T, B } = plotFrame(W);
       const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': xTitle }, host);
       const x = i => L + i * (W - L - R) / (labels.length - 1);
       const y = v => T + (1 - (v - min) / (max - min)) * (H - T - B);
@@ -365,8 +375,8 @@
         svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
         svgEl('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, svg).textContent = v + '%';
       });
-      labels.forEach((l, i) => { svgEl('text', { x: x(i), y: H - B + 20, 'text-anchor': 'middle' }, svg).textContent = l; });
-      svgEl('text', { x: W / 2, y: H - 8, 'text-anchor': 'middle', class: 'axis-title' }, svg).textContent =
+      labels.forEach((l, i) => { svgEl('text', { x: x(i), y: H - B + 21, 'text-anchor': 'middle' }, svg).textContent = l; });
+      svgEl('text', { x: (L + W - R) / 2, y: H - 5, 'text-anchor': 'middle', class: 'axis-title' }, svg).textContent =
         W < 410 ? 'Pool size K (80 states each)' : xTitle;
       const id = 'clip' + Math.random().toString(36).slice(2), cp = svgEl('clipPath', { id }, svgEl('defs', {}, svg));
       const rect = svgEl('rect', { x: 0, y: 0, width: 0, height: H }, cp);
@@ -380,13 +390,11 @@
         }, g);
         return s.values.map((v, i) => svgEl('circle', { cx: x(i), cy: y(v), r: rad(s), fill: COL.bg, stroke: s.color, 'stroke-width': 2.4 }, g));
       });
-      notes.forEach(n => {
-        const s = series[n.s];
-        svgEl('text', {
-          x: x(n.i) + (n.dx || 0), y: y(s.values[n.i]) + (n.dy || -12),
-          'text-anchor': n.anchor || 'middle', class: 'val', style: `fill:${s.color}`
-        }, g).textContent = n.text || (s.values[n.i].toFixed(1) + '%');
-      });
+      series.forEach(s => s.values.forEach((v,i) => {
+        const anchor = i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle';
+        svgEl('text', { x:x(i), y:y(v)-12, 'text-anchor':anchor, class:'val',
+          style:'fill:'+s.color }, g).textContent = v.toFixed(1) + '%';
+      }));
       const guide = svgEl('line', { x1: 0, x2: 0, y1: T, y2: H - B, stroke: 'var(--guide)', 'stroke-dasharray': '3 4', opacity: 0 }, svg);
       const hit = svgEl('rect', { x: L - 12, y: T, width: W - L - R + 24, height: H - T - B, fill: 'transparent' }, svg);
       const tip = tipFor(host);
@@ -409,18 +417,19 @@
 
   // Use paired horizontal bars when the seven selector names cannot fit side by side.
   function eventRows(host, W, groups, series, tipFmt) {
-    const H = groups.length * 52;
+    const H = W < 375 ? 432 : 328;
+    const row = H / groups.length;
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Valid selection and false intervention rates' }, host);
     const tip = tipFor(host), bars = [];
     groups.forEach((group, i) => {
-      const y = i * 52;
+      const y = i * row;
       svgEl('text', { x: 0, y: y + 13, class: 'val' }, svg).textContent = group.replace(/-\n/g, '-').replace(/\n/g, ' ');
       series.forEach((s, j) => {
-        const v = s.values[i], top = y + 19 + j * 12;
+        const v = s.values[i], top = y + 17 + j * 15;
         svgEl('rect', { x: 0, y: top, width: W - 49, height: 8, rx: 2, fill: 'var(--track)' }, svg);
         const bar = svgEl('rect', { x: 0, y: top, width: 0, height: 8, rx: 2, fill: s.color }, svg);
         bars.push({ bar, width: (W - 49) * v / 100 });
-        svgEl('text', { x: W, y: top + 8, 'text-anchor': 'end', style: 'fill:' + s.color + ';font-size:11px' }, svg).textContent = v + '%';
+        svgEl('text', { x: W, y: top + 8, 'text-anchor': 'end', style: 'fill:' + s.color }, svg).textContent = v.toFixed(1) + '%';
       });
       const hit = svgEl('rect', { x: 0, y, width: W, height: 46, fill: 'transparent' }, svg);
       hit.addEventListener('pointermove', () => placeTip(tip, host, svg, W / 2, y, tipFmt(null, null, i)));
@@ -429,66 +438,108 @@
     return p => bars.forEach(({ bar, width }) => bar.setAttribute('width', width * p));
   }
 
-  function barChart(host, { groups, series, max = 100, ticks = [0, 25, 50, 75, 100], xTitle, unit = '%', labelFmt, tipFmt, multiline = false }) {
+  // When 24 vertical labels no longer fit, keep every percentage visible.
+  function successMatrix(host, W, groups, series, tipFmt) {
+    const H = plotFrame(W).H, top = 40, left = W < 330 ? 74 : 92;
+    const dx = (W - left) / groups.length, dy = (H - top) / series.length;
+    const svg = svgEl('svg', { viewBox:'0 0 '+W+' '+H, role:'img',
+      'aria-label':'robosuite success rate (%) by task and method' }, host);
+    const bars = [], tip = tipFor(host);
+    svgEl('text', { x:0, y:26 }, svg).textContent = 'Success %';
+    groups.forEach((task,i) => {
+      const lines = task.replace(/^(Sync|Aligned)/,'$1 ').split(' ');
+      lines.forEach((line,j) => {
+        svgEl('text',{ x:left+(i+.5)*dx, y:26-14*(lines.length-1-j),
+          'text-anchor':'middle', style:'font-size:11.5px' },svg).textContent = line;
+      });
+    });
+    series.forEach((s,j) => {
+      const y = top + j * dy;
+      svgEl('line',{ x1:0, x2:W, y1:y, y2:y, stroke:'var(--line)' },svg);
+      svgEl('text',{ x:0, y:y+dy/2+3, style:'fill:'+s.color, class:'val' },svg).textContent = s.name.replace(' (Ours)','');
+      s.values.forEach((v,i) => {
+        const x = left + i*dx;
+        svgEl('text',{ x:x+dx/2, y:y+dy/2, 'text-anchor':'middle', class:'val' },svg).textContent = v;
+        const track = { x:x+5, y:y+dy/2+7, height:4, rx:2 };
+        svgEl('rect',{ ...track, width:dx-10, fill:'var(--track)' },svg);
+        const bar = svgEl('rect',{ ...track, width:0, fill:s.color },svg);
+        bars.push({bar,width:(dx-10)*v/100});
+        const hit = svgEl('rect',{x,y,width:dx,height:dy,fill:'transparent'},svg);
+        hit.addEventListener('pointermove',()=>placeTip(tip,host,svg,x+dx/2,y,tipFmt(v,s,i)));
+        hit.addEventListener('pointerleave',()=>{tip.style.opacity=0;});
+      });
+    });
+    return p => bars.forEach(({bar,width})=>bar.setAttribute('width',width*p));
+  }
+
+  function barChart(host, { groups, series, max = 100, ticks = [0, 25, 50, 75, 100], unit = '%', labelFmt, tipFmt }) {
     mount(host, (host, W) => {
       if (host.id === 'chartEvent' && W < 535) return eventRows(host, W, groups, series, tipFmt);
+      if (host.id === 'chartRobosuite' && W < 515) return successMatrix(host, W, groups, series, tipFmt);
       const wrapNames = W < 385;
-      const H = Math.round(clamp(W * .52, 260, 340)), L = 34, R = 8, T = 26, B = (multiline || wrapNames ? 50 : 36) + (xTitle ? 18 : 0);
-      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' }, host);
-      const y = v => T + (1 - v / max) * (H - T - B), gw = (W - L - R) / groups.length;
-      const gap = Math.min(series.length > 4 ? 3 : 4, gw / (series.length * 4));
-      const bw = Math.min(36, (gw * .82 - gap * (series.length - 1)) / series.length);
+      const { H, L, R, T, B } = plotFrame(W);
+      const title = host.parentNode.querySelector('h3').textContent;
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label':title }, host);
+      const y = v => T + (1 - v / max) * (H - T - B);
+      // The overall group has decimal labels. Space its bars farther apart,
+      // keeping the bar width and the vertical scale identical in all groups.
+      const overall = host.id === 'chartRobosuite';
+      const gw = (W - L - R - (overall ? 52 : 0)) / groups.length;
+      const gap = overall ? 2 : 4;
+      const bw = Math.min(36, (gw * (overall ? .9 : .84) - gap * (series.length - 1)) / series.length);
       const grid = svgEl('g', { class: 'grid' }, svg);
       ticks.forEach(v => {
         svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
-        svgEl('text', { x: L - 7, y: y(v) + 4, 'text-anchor': 'end' }, svg).textContent = v;
+        svgEl('text', { x: L - 7, y: y(v) + 4, 'text-anchor': 'end' }, svg).textContent = v + unit;
       });
       const bars = [], tip = tipFor(host);
       groups.forEach((gname, gi) => {
-        const cx = L + gw * (gi + .5);
+        const last = overall && gi === groups.length - 1;
+        const cx = L + gw * (gi + .5) + (last ? 26 : 0);
+        const pitch = last ? Math.max(24,bw+gap) : bw+gap;
         const label = wrapNames ? String(gname).replace(' (', '\n(').replace(/^(Sync|Aligned)/, '$1\n') : gname;
         const lines = label.split('\n');
-        const gt = svgEl('text', { x: cx, y: H - B + 18, 'text-anchor': 'middle', style: `fill:var(--intro);font-size:${W < 460 ? 10.5 : 11.5}px` }, svg);
+        const gt = svgEl('text', { x: cx, y: H - B + 21, 'text-anchor': 'middle', style: 'fill:var(--intro)' }, svg);
         lines.forEach((ln, li) => {
           const ts = svgEl('tspan', { x: cx, dy: li === 0 ? 0 : 13 }, gt);
           ts.textContent = ln;
         });
         series.forEach((s, si) => {
-          const v = s.values[gi], bx = cx - (series.length * bw + (series.length - 1) * gap) / 2 + si * (bw + gap);
+          const v = s.values[gi], bx = cx + (si-(series.length-1)/2) * pitch - bw/2;
           const r = svgEl('rect', { x: bx, y: y(0), width: bw, height: 0, rx: 3, fill: s.color }, svg);
-          const showLab = bw + gap >= (series.length === 4 ? 20 : 15);
+          const value = labelFmt ? labelFmt(v, W) : v.toFixed(1);
+          const compact = pitch < 27;
           const lab = svgEl('text', {
             x: bx + bw / 2, y: y(v) - 6, 'text-anchor': 'middle', class: 'val',
-            style: `fill:${s.color};opacity:0;font-size:${bw < 22 ? 9.5 : 11.5}px`
+            style: `fill:${s.color};opacity:0;font-size:${compact ? 10.5 : 12}px`
           }, svg);
-          lab.textContent = showLab ? (labelFmt ? labelFmt(v, s, gi) : (Number.isInteger(v) ? v : v.toFixed(1))) : '';
-          const hit = svgEl('rect', { x: bx - gap / 2, y: T, width: bw + gap, height: H - T - B, fill: 'transparent' }, svg);
+          lab.textContent = value;
+          const hit = svgEl('rect', { x: bx + (bw-pitch)/2, y: T, width: pitch, height: H - T - B, fill: 'transparent' }, svg);
           hit.addEventListener('pointermove', () => placeTip(tip, host, svg, bx + bw / 2, y(v) - 10,
             tipFmt ? tipFmt(v, s, gi) : `<b>${gname.replace(/\n/g, ' ')}</b><i style="background:${s.color}"></i>${s.name}: <strong>${v}${unit}</strong>`));
           hit.addEventListener('pointerleave', () => { tip.style.opacity = 0; });
-          bars.push({ r, lab, v, showLab });
+          bars.push({ r, lab, v });
         });
       });
-      if (xTitle) svgEl('text', { x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle', class: 'axis-title' }, svg).textContent = xTitle;
       return p => bars.forEach(b => {
         const h = (y(0) - y(b.v)) * p;
         b.r.setAttribute('y', y(0) - h); b.r.setAttribute('height', h);
-        if (b.showLab) b.lab.style.opacity = p > .82 ? (p - .82) / .18 : 0;
+        b.lab.style.opacity = p > .82 ? (p - .82) / .18 : 0;
       });
     }, 1050);
   }
 
   function taskDualBars(host, tasks) {
     mount(host, (host, W) => {
-      const stacked = W < 440, rowH = stacked ? 54 : 38;
-      const L = stacked ? 0 : Math.round(clamp(W * .34, 130, 182)), R = 76, T = 10;
-      const H = T + tasks.length * rowH + 14;
+      const stacked = W < 375, rowH = stacked ? 54 : 41;
+      const L = stacked ? 0 : 138, R = 78, T = 2;
+      const H = tasks.length * rowH;
       const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Per-task natural closed-loop success' }, host);
       const x = v => L + (v / 30) * (W - L - R);
       const tip = tipFor(host);
       const items = tasks.map((row, i) => {
-        const yy = T + i * rowH, by = stacked ? yy + 20 : yy + 7;
-        const lbl = svgEl('text', stacked ? { x: 0, y: yy + 13 } : { x: L - 10, y: yy + 21, 'text-anchor': 'end' }, svg);
+        const yy = T + i * rowH, by = stacked ? yy + 20 : yy + 8;
+        const lbl = svgEl('text', stacked ? { x: 0, y: yy + 13 } : { x: 0, y: by + 14 }, svg);
         lbl.textContent = row.task;
         lbl.setAttribute('style', 'fill:var(--intro);font:500 12.5px var(--sans)');
         svgEl('rect', { x: L, y: by, width: W - L - R, height: 20, rx: 4, fill: 'var(--track)' }, svg);
@@ -498,7 +549,7 @@
         // CoWAM bar (back/wider) and Selective Control bar (overlay slim lower bar)
         const bC = svgEl('rect', { x: L, y: by + 1, width: 0, height: 10, rx: 3, fill: COL.ours }, svg);
         const bS = svgEl('rect', { x: L, y: by + 12, width: 0, height: 7, rx: 2.5, fill: COL.sel, opacity: .88 }, svg);
-        const val = svgEl('text', { x: L + 8, y: by + 14, class: 'val', style: `fill:${COL.glight};opacity:0;font-size:12px` }, svg);
+        const val = svgEl('text', { x: W, y: by + 14, 'text-anchor':'end', class: 'val', style: `fill:${COL.glight};opacity:0;font-size:13px` }, svg);
         const diff = row.cowam - row.selective;
         val.textContent = `${row.cowam}/30 (+${diff})`;
         const hit = svgEl('rect', { x: L, y: by - 3, width: W - L, height: 26, fill: 'transparent' }, svg);
@@ -513,7 +564,6 @@
       return p => items.forEach(({ bC, bS, val, row }) => {
         const wC = (x(row.cowam) - L) * p, wS = (x(row.selective) - L) * p;
         bC.setAttribute('width', wC); bS.setAttribute('width', wS);
-        val.setAttribute('x', Math.max(L + wC + 8, x(row.oracle) + 7));
         val.style.opacity = p > .8 ? (p - .8) / .2 : 0;
       });
     }, 1050);
@@ -551,7 +601,7 @@
   /* ─────────── Section 02: Event audit & Natural closed-loop ─────────── */
   const E = D.eventChart;
   barChart($('#chartEvent'), {
-    groups: E.methods, multiline: true, max: 100, ticks: [0, 25, 50, 75, 100],
+    groups: E.methods, max: 100, ticks: [0, 25, 50, 75, 100],
     series: [
       { name: 'Valid selection ↑', color: COL.ours, values: E.valid },
       { name: 'False intervention ↓', color: COL.fc, values: E.falseRate }
@@ -569,15 +619,15 @@
   /* ─────────── Section 03: Physical Dual- & Four-Arm PiPER ─────────── */
   const P = D.physicalCharts;
   barChart($('#chartPhysicalSR'), {
-    groups: P.regimes, max: 85, ticks: [0, 20, 40, 60, 80],
+    groups: P.regimes, max: 80, ticks: [0, 20, 40, 60, 80],
     series: P.methods.map(m => ({ name: m.name, color: COL[m.key], values: m.sr })),
-    labelFmt: v => v.toFixed(1),
+    labelFmt: (v,w) => v.toFixed(w >= 435 ? 2 : 1),
     tipFmt: (v, s, gi) => `<b>${P.regimes[gi]}</b><i style="background:${s.color}"></i>${s.name}: <strong>${v.toFixed(2)}% SR</strong>`
   });
   barChart($('#chartPhysicalVR'), {
     groups: P.regimes, max: 40, ticks: [0, 10, 20, 30, 40],
     series: P.methods.map(m => ({ name: m.name, color: COL[m.key], values: m.vr })),
-    labelFmt: v => v.toFixed(1),
+    labelFmt: (v,w) => v.toFixed(w >= 435 ? 2 : 1),
     tipFmt: (v, s, gi) => `<b>${P.regimes[gi]}</b><i style="background:${s.color}"></i>${s.name}: <strong>${v.toFixed(2)}% VR</strong>`
   });
   table($('#tblPhysical'), D.physicalTable);
@@ -587,24 +637,19 @@
   barChart($('#chartRobosuite'), {
     groups: RS.tasks, max: 100, ticks: [0, 25, 50, 75, 100],
     series: RS.series.map(s => ({ ...s, color: COL[s.key] })),
-    labelFmt: v => Math.round(v),
+    labelFmt: v => String(v),
     tipFmt: (v, s, gi) => `<b>${RS.tasks[gi]} · ${s.name}</b>` +
       `<div><i style="background:${s.color}"></i>Success: <strong>${v.toFixed(1)}%</strong></div>` +
       `<div>Overall Viol: <strong>${s.viol}%</strong> · Harm: <strong>${s.harm}%</strong> · Ovr: <strong>${s.ovr}%</strong></div>`
   });
   const SC = D.scalingChart;
   lineChart($('#chartScaling'), {
-    labels: SC.k, min: 0, max: 102, ticks: [0, 25, 50, 75, 100],
-    xTitle: 'Candidate pool size K (80 independent states each)',
+    labels: SC.k, min: 0, max: 100, ticks: [0, 25, 50, 75, 100],
+    xTitle: 'Candidate pool size K (80 states per setting)',
     series: [
       { name: 'CoWAM rescue ↑', color: COL.ours, values: SC.cowamRescue },
       { name: 'Future-Consensus false ↓', color: COL.sel, values: SC.fcFalse, dash: true },
       { name: 'CoWAM false ↓', color: COL.con, values: SC.cowamFalse, dash: true }
-    ],
-    notes: [
-      { s: 0, i: 3, dy: -11, anchor: 'end', text: '95.0%' },
-      { s: 1, i: 3, dy: -10, anchor: 'end', text: '53.8%' },
-      { s: 2, i: 3, dy: -10, anchor: 'end', text: '6.3%' }
     ],
     tipTitle: i => `${SC.k[i]} (${SC.opp[i]} oracle-confirmed opportunities)`
   });
@@ -614,61 +659,111 @@
 
   /* ─────────── Section 05: Interactive Gate-Threshold Explorer & Ablations ─────────── */
   (function thresholdExplorer() {
-    const tl = $('#thrTimeline'), slider = $('#thrSlider'), barsHost = $('#thrBars');
-    if (!tl || !slider || !barsHost) return;
-    for (let k = 0; k < 30; k++) tl.appendChild(document.createElement('i'));
-    const tiles = $$('i', tl);
-    const barDefs = [
-      { label: 'Valid rescues (/150)', key: 'validPct', color: COL.ours },
-      { label: 'False overrides (/180)', key: 'falsePct', color: COL.sel },
-      { label: 'Harmful (/180)', key: 'harmPct', color: COL.fc }
+    const host = $('#thrExplorer'), slider = $('#thrSlider'), play = $('#thrPlay');
+    if (!host || !slider) return;
+    const points = D.thresholds, base = Number(slider.defaultValue);
+    const tests = [
+      ['Valid selection ↑', 'valid', 150, 'ours'],
+      ['False overrides ↓', 'falseN', 180, 'sel'],
+      ['Harmful overrides ↓', 'harmN', 180, 'con']
     ];
-    const barNodes = barDefs.map(def => {
-      const d = document.createElement('div');
-      d.className = 'ctx-bar';
-      d.innerHTML = `<span>${def.label}</span><span class="track"><i style="background:${def.color}"></i></span><b></b>`;
-      barsHost.appendChild(d);
-      return { d, def };
+    const ticks = points.map(({ scale, tag }, i) => {
+      const tick = document.createElement('button');
+      tick.type = 'button';
+      tick.innerHTML = `${scale}<span>${tag}</span>`;
+      tick.addEventListener('click', () => choose(i));
+      $('#thrTicks').appendChild(tick);
+      return tick;
     });
-    function render(idx) {
-      const st = D.thresholds[idx];
-      const validPct = (st.valid / 150) * 100;
-      const falsePct = (st.falseN / 180) * 100;
-      const harmPct = (st.harmN / 180) * 100;
-      const onCount = Math.round((st.valid / 150) * 30);
-      const warnCount = Math.max(0, Math.round((st.falseN / 180) * 18));
-      tiles.forEach((t, k) => {
-        t.classList.toggle('on', k < onCount && k < 30 - warnCount);
-        t.classList.toggle('warn', k >= 30 - warnCount);
+    // Each small multiple labels the five measured counts, never interpolated
+    // rates. False and harmful overrides share the same negative population.
+    const panels = tests.map(([title, key, total, color]) => {
+      const panel = document.createElement('div');
+      panel.className = 'sweep-metric';
+      panel.style.setProperty('--series', COL[color]);
+      panel.innerHTML = `<div class="sweep-readout"><strong>${title.replace(/ ([↑↓])$/, '&nbsp;$1')}</strong><b></b><span></span></div>`;
+      $('#thrResults').appendChild(panel);
+      const values = points.map(p => p[key]);
+      const low = Math.min(...values), high = Math.max(...values);
+      const x = i => 9 + 82 * i / (points.length - 1);
+      const y = i => 83 - 52 * (values[i] - low) / (high - low);
+      const plot = document.createElement('div');
+      plot.className = 'sweep-plot';
+      panel.appendChild(plot);
+      const svg = svgEl('svg', { viewBox:'0 0 100 100', preserveAspectRatio:'none', 'aria-hidden':true }, plot);
+      const pen = { 'vector-effect':'non-scaling-stroke', fill:'none' };
+      svgEl('path', { ...pen, d:'M9 31H91 M9 57H91 M9 83H91', stroke:'var(--grid)' }, svg);
+      svgEl('line', { ...pen, x1:50, x2:50, y1:5, y2:94, stroke:'var(--guide)', 'stroke-dasharray':'3 4' }, svg);
+      svgEl('polyline', { ...pen, points:values.map((_, i) => `${x(i)},${y(i)}`).join(' '),
+        stroke:'currentColor', 'stroke-width':2, 'stroke-linejoin':'round' }, svg);
+      const cursor = document.createElement('i');
+      cursor.className = 'sweep-cursor';
+      plot.appendChild(cursor);
+      const marks = values.map((v, i) => {
+        const mark = document.createElement('button');
+        mark.type = 'button';
+        mark.setAttribute('aria-label', `${points[i].scale}, ${title}: ${v} of ${total}`);
+        mark.style.left = x(i) + '%';
+        mark.style.setProperty('--y', y(i) + '%');
+        mark.innerHTML = `<span>${v}</span>`;
+        mark.addEventListener('click', () => choose(i));
+        plot.appendChild(mark);
+        return mark;
       });
-      $('#thrScale').textContent = st.scale;
-      const reg = $('#thrRegion');
-      reg.textContent = st.region;
-      reg.className = 'grp' + (st.cls ? ' ' + st.cls : '');
-      $('#thrValid').textContent = `${st.valid} / 150`;
-      $('#thrSub').textContent = `${validPct.toFixed(1)}% valid · ${st.falseN}/180 false · ${st.harmN}/180 harm`;
-      const vals = {
-        validPct: { w: validPct, txt: `${st.valid}/150 (${validPct.toFixed(1)}%)` },
-        falsePct: { w: Math.min(100, falsePct * 4), txt: `${st.falseN}/180 (${falsePct.toFixed(1)}%)` },
-        harmPct: { w: Math.min(100, harmPct * 8), txt: `${st.harmN}/180 (${harmPct.toFixed(1)}%)` }
+      return i => {
+        $('b', panel).textContent = (100 * values[i] / total).toFixed(1) + '%';
+        $('.sweep-readout span', panel).textContent = `${values[i]} / ${total}`;
+        cursor.style.left = x(i) + '%';
+        marks.forEach((node, j) => node.setAttribute('aria-pressed', j === i));
       };
-      barNodes.forEach(({ d, def }) => {
-        d.querySelector('i').style.width = vals[def.key].w.toFixed(1) + '%';
-        d.querySelector('b').textContent = vals[def.key].txt;
-      });
-      $('#thrNote').textContent = st.note;
+    });
+
+    const steps = [...points.keys(), base];
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let step = 0, timer, visible = false, playing = !motion.matches;
+    function render(i) {
+      slider.value = i;
+      slider.setAttribute('aria-valuetext', points[i].scale + ' ' + points[i].tag);
+      ticks.forEach((el, j) => el.setAttribute('aria-pressed', j === i));
+      panels.forEach(update => update(i));
+      const diff = key => {
+        const n = points[i][key] - points[base][key];
+        return n > 0 ? '+' + n : String(n).replace('-', '−');
+      };
+      $('#thrNote').textContent = i === base
+        ? '1.00× is the validation default for the joint sweep of risk, utility and intervention thresholds.'
+        : `Change vs. default: ${diff('valid')} valid selections, ${diff('falseN')} false overrides, ${diff('harmN')} harmful overrides.`;
     }
-    let touched = false;
-    slider.addEventListener('input', () => { touched = true; render(+slider.value); });
-    render(2);
-    onView($('#thrExplorer'), async () => {
-      if (reduced) return;
-      for (const i of [0, 1, 2, 3, 4, 2]) {
-        if (touched) return;
-        slider.value = i; render(i);
-        await new Promise(r => setTimeout(r, 620));
-      }
-    }, .45);
+    function sync() {
+      clearTimeout(timer);
+      play.title = playing ? 'Pause sweep' : 'Play sweep';
+      play.setAttribute('aria-label', play.title);
+      $('use', play).setAttribute('href', playing ? '#cw-pause' : '#cw-play');
+      if (!playing || !visible || document.hidden) return;
+      timer = setTimeout(() => {
+        render(steps[step++]);
+        if (step === steps.length) { playing = false; step = 0; }
+        sync();
+      }, step ? 1450 : 850);
+    }
+    function choose(i) {
+      playing = false;
+      step = 0;
+      render(i);
+      sync();
+    }
+    play.addEventListener('click', () => { playing = !playing; sync(); });
+    $('#thrReset').addEventListener('click', () => choose(base));
+    slider.addEventListener('input', () => choose(+slider.value));
+    slider.addEventListener('pointerdown', () => choose(+slider.value));
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener('change', () => { if (motion.matches) choose(base); });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .35;
+      sync();
+    }, { threshold:.35 }).observe(host);
+    render(base);
+    sync();
   })();
 
   table($('#tblAblGate'), D.ablationGate);
@@ -688,7 +783,6 @@
   // Each paper plate is one image. Clip only its photos, keeping the camera
   // headings and row labels. The same normalized clip scales with the lightbox.
   const plates = {
-    fig_real_four_arm: [1800,915, [[4,440],[454,892],[906,1342],[1357,1794]], [[5,441],[470,906]]],
     fig_lift_pot: [1800,357, [[172,371],[376,574],[580,778],[783,982],[987,1185],[1191,1389],[1394,1593],[1598,1796]], [[33,183],[197,346]]],
     fig_main_cases: [1400,604, [[212,601],[609,997],[1005,1393]], [[52,344],[352,597]]],
     fig_robosuite_cases: [1400,808, [[212,601],[609,997],[1005,1393]], [[52,296],[304,549],[557,801]]],

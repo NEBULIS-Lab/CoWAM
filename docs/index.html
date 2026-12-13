@@ -21,7 +21,7 @@
   } catch { /* Storage may be disabled. */ }
 </script>
 <link rel="icon" href="static/images/cowam-logo-dark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="static/css/style.css?v=6">
+<link rel="stylesheet" href="static/css/style.css?v=7">
 <link rel="stylesheet" href="static/css/framework.css?v=6">
 <script defer src="static/web-pet/mascot.js"></script>
 <noscript><style>[data-reveal]{opacity:1;transform:none}img[data-src]{display:none}</style></noscript>
@@ -191,7 +191,7 @@
       </div>
       <div class="card" data-reveal>
         <div class="card-h"><h3>Natural closed-loop across 8 tasks</h3><span class="pill">151 / 240 (+23 vs. Selective)</span></div>
-        <div class="legend"><span><i class="k ours"></i>CoWAM</span><span><i class="k sel"></i>Selective Control</span><span><i class="k oracle"></i>Same-pool oracle</span></div>
+        <div class="legend"><span><i class="k ours"></i>CoWAM</span><span><i class="k sel"></i>Selective Control</span><span><i class="k oracle dotted"></i>Same-pool oracle</span></div>
         <div class="chart" id="chartNaturalTasks"></div>
       </div>
     </div>
@@ -248,16 +248,6 @@
       <div class="table-wrap" id="tblPhysical"></div>
     </div>
 
-    <figure class="fig-card mt" data-reveal>
-      <div class="fig-stage dark" data-zoom data-caption="Four-arm physical PiPER execution with CoWAM. Top row: Block stacking across four PiPER arms from multi-arm grasp and transport to final stacked towers. Bottom row: Fruit sorting from a shared tray illustrating collision-free reach, grasp, and simultaneous separation.">
-        <img src="static/images/fig_real_four_arm.jpg" alt="Four-arm physical PiPER block stacking and fruit sorting" loading="lazy">
-        <span class="zoom-hint">Click to zoom</span>
-      </div>
-      <figcaption>
-        <span><b>Figure 6 · Four-arm physical PiPER execution with CoWAM.</b> Top row: <em>Block stacking</em> across four PiPER arms, progressing from multi-arm grasp and transport to final stacked towers. Bottom row: <em>Fruit sorting</em> from a shared tray, illustrating collision-free reach, grasp, and simultaneous separation.</span>
-        <span class="src real">Real Robot · 4 Arms</span>
-      </figcaption>
-    </figure>
   </div>
 </section>
 
@@ -278,7 +268,7 @@
       </div>
       <div class="card" data-reveal>
         <div class="card-h"><h3>Candidate-pool scaling (K = 4 → 32)</h3><span class="pill">95.0% rescue · 6.3% false</span></div>
-        <div class="legend"><span><i class="k ours"></i>CoWAM rescue ↑</span><span><i class="k sel"></i>FC false ↓</span><span><i class="k con"></i>CoWAM false ↓</span></div>
+        <div class="legend"><span><i class="k ours"></i>CoWAM rescue ↑</span><span><i class="k sel dotted"></i>Future-Consensus false ↓</span><span><i class="k con dotted"></i>CoWAM false ↓</span></div>
         <div class="chart" id="chartScaling"></div>
       </div>
     </div>
@@ -307,17 +297,21 @@
       <p class="lead">Shuffling predicted futures across candidates drops AUPRC from <b>0.92</b> to <b>0.63</b>, while removing uncertainty bounds or baseline preservation triggers sharp spikes in false interventions (2.8% → 14.4% and 28.9%). Across the 0.75× to 1.25× sweep of risk, utility, and intervention thresholds, valid selection remains above every deployable baseline.</p>
     </div>
 
-    <div class="card explorer" id="thrExplorer" data-reveal>
-      <div class="card-h"><h3>Gate-threshold sensitivity explorer</h3><a class="cw-return" href="#framework">Six gate conditions in Figure 2</a></div>
-      <div class="ctx-timeline" id="thrTimeline" aria-hidden="true"></div>
-      <input type="range" id="thrSlider" min="0" max="4" step="1" value="2" aria-label="Joint threshold scale">
-      <div class="ctx-ticks"><span>0.75× Strict</span><span>0.90×</span><span>1.00× Default</span><span>1.10×</span><span>1.25× Loose</span></div>
-      <div class="ctx-out">
-        <div class="ctx-window"><span class="lbl">Threshold scale</span><b id="thrScale">1.00×</b><span class="grp" id="thrRegion">Validation-selected</span></div>
-        <div class="ctx-bars" id="thrBars"></div>
-        <div class="ctx-lat"><span class="lbl">Valid rescues</span><b id="thrValid">140 / 150</b><em id="thrSub">93.3% valid · 5/180 false · 1/180 harm</em></div>
+    <div class="cw explorer" id="thrExplorer" data-reveal role="group" aria-labelledby="thrTitle">
+      <div class="sweep-head">
+        <h3 id="thrTitle">Gate-threshold sensitivity explorer</h3>
+        <a class="cw-return" href="#framework">Six gate conditions in Figure 2</a>
+        <div class="cw-actions">
+          <button type="button" id="thrPlay" title="Play sweep" aria-label="Play sweep"><svg aria-hidden="true"><use href="#cw-play"/></svg></button>
+          <button type="button" id="thrReset" title="Reset to default" aria-label="Reset to default"><svg aria-hidden="true"><use href="#cw-rotate-ccw"/></svg></button>
+        </div>
       </div>
-      <p class="fine" id="thrNote"></p>
+      <div class="sweep-results" id="thrResults"></div>
+      <div class="sweep-control">
+        <input type="range" id="thrSlider" min="0" max="4" step="1" value="2" aria-label="Joint threshold scale" aria-describedby="thrNote">
+        <div id="thrTicks"></div>
+      </div>
+      <p id="thrNote"></p>
     </div>
 
     <div class="grid2 mt">
@@ -431,8 +425,8 @@
 
 <script src="static/js/config.js"></script>
 <script src="static/js/data.js?v=5"></script>
-<script src="static/js/main.js?v=5"></script>
-<script src="static/js/physical.js?v=1"></script>
+<script src="static/js/main.js?v=6"></script>
+<script src="static/js/physical.js?v=2"></script>
 <script src="static/js/framework.js?v=6"></script>
 </body>
 </html>
