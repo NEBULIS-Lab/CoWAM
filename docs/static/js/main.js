@@ -32,6 +32,7 @@
   function setTheme(theme) {
     const dark = theme !== 'light';
     root.dataset.theme = dark ? 'dark' : 'light';
+    $('link[rel="icon"]').href = 'static/images/cowam-logo-' + root.dataset.theme + '.svg';
     themeToggle.setAttribute('aria-checked', String(dark));
     themeToggle.dataset.hint = dark ? 'Switch to light theme' : 'Switch to dark theme';
     $('meta[name="theme-color"]').content = cssVar('--bg');
@@ -48,8 +49,48 @@
     if (e.key === 'cowam-theme') setTheme(e.newValue);
   });
 
+  const coco = $('#coco');
+  try {
+    if (localStorage.getItem('cowam-coco-side') === 'right') coco.setAttribute('side', 'right');
+  } catch { /* Use the default corner. */ }
+  function dockCoco(side) {
+    coco.setAttribute('side', side);
+    coco.resetPosition();
+    coco.react('happy');
+    try { localStorage.setItem('cowam-coco-side', side); }
+    catch { /* Docking still works for this visit. */ }
+  }
+  coco.addEventListener('mascotmove', e => {
+    dockCoco(e.detail.x + coco.offsetWidth / 2 < innerWidth / 2 ? 'left' : 'right');
+  });
+  coco.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      dockCoco(e.key === 'ArrowLeft' ? 'left' : 'right');
+    }
+  });
+
   /* ─────────── sticky nav visibility & active section ─────────── */
   const nav = $('#nav');
+  const navToggle = $('.nav-toggle', nav);
+  const menuOpen = () => navToggle.getAttribute('aria-expanded') === 'true';
+  const setMenu = open => navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.addEventListener('click', () => setMenu(!menuOpen()));
+  document.addEventListener('click', e => {
+    if (menuOpen() && !navToggle.contains(e.target)) setMenu(false);
+  });
+  nav.addEventListener('focusout', e => {
+    if (e.relatedTarget && !nav.contains(e.relatedTarget)) setMenu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    coco.hideMessage?.();
+    if (menuOpen()) {
+      setMenu(false);
+      navToggle.focus({ preventScroll: true });
+    }
+  });
+  matchMedia('(max-width: 900px)').addEventListener('change', () => setMenu(false));
   const toggleNav = () => nav && nav.classList.toggle('is-on', scrollY > Math.min(260, innerHeight * .32));
   addEventListener('scroll', toggleNav, { passive: true });
   addEventListener('resize', toggleNav);
@@ -81,6 +122,7 @@
         getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy');
       }
       e.target.textContent = 'Copied';
+      coco.react?.('celebrate');
       setTimeout(() => { e.target.textContent = 'Copy'; }, 1600);
     });
   }
@@ -271,7 +313,11 @@
     poster.onload = ready;
     poster.src = 'static/images/flow-still.webp';
     clip.addEventListener('loadeddata',ready);
-    toggle.addEventListener('click', () => { paused = !paused; sync(); });
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      sync();
+      coco.react?.(paused ? 'thinking' : 'happy');
+    });
     document.addEventListener('visibilitychange',sync);
     addEventListener('themechange',layout);
     const resize = new ResizeObserver(layout);
@@ -498,7 +544,8 @@
         return `<td class="${typeof v === 'number' && v === best[j] ? 'best' : ''}">${s}</td>`;
       }).join('') + '</tr>';
     });
-    host.innerHTML = h + '</tbody></table>' + (note ? `<p class="tnote">${note}</p>` : '');
+    host.innerHTML = '<div class="table-scroll">' + h + '</tbody></table></div>' +
+      (note ? `<p class="tnote">${note}</p>` : '');
   }
 
   /* ─────────── Section 02: Event audit & Natural closed-loop ─────────── */
@@ -642,6 +689,7 @@
   function closeLb() {
     if (!lb.classList.contains('is-open')) return;
     lb.classList.remove('is-open');
+    coco.inert = false;
     lastStage.focus({ preventScroll: true });
   }
   $$('.fig-stage[data-zoom]').forEach(stage => {
@@ -666,6 +714,7 @@
       lbImg.classList.toggle('is-dark', stage.classList.contains('dark'));
       lbCap.textContent = stage.dataset.caption || img.alt;
       lb.classList.add('is-open');
+      coco.inert = true;
       lbClose.focus({ preventScroll: true });
     });
   });
