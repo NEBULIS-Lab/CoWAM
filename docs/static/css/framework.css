@@ -12,6 +12,8 @@
   --cw-inactive:.40;
 }
 .cw-symbols {position:absolute}
+#piper {margin:0 0 36px}
+.cw-reader #piper {margin:0}
 .cw-static img,.cw-svg {display:block;width:100%;height:auto}
 .cw-view {width:100%;overflow:hidden;position:relative}
 .cw-svg {font-family:var(--sans);letter-spacing:0;line-height:normal}

@@ -21,8 +21,8 @@
   } catch { /* Storage may be disabled. */ }
 </script>
 <link rel="icon" href="static/images/cowam-logo-dark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="static/css/style.css?v=5">
-<link rel="stylesheet" href="static/css/framework.css?v=5">
+<link rel="stylesheet" href="static/css/style.css?v=6">
+<link rel="stylesheet" href="static/css/framework.css?v=6">
 <script defer src="static/web-pet/mascot.js"></script>
 <noscript><style>[data-reveal]{opacity:1;transform:none}img[data-src]{display:none}</style></noscript>
 </head>
@@ -217,20 +217,18 @@
     <div class="head" data-reveal>
       <h2><span class="section-number">03 ·</span> Physical Multi-Arm Robots</h2>
       <p class="section-subtitle">Fewer coordination violations on both PiPER setups.</p>
-      <p class="lead">Deployed via a staged, frozen modular stack (<b>fine-tuned π<sub>0.5</sub> + action-conditioned UniWAM + CoWAM</b>) with RealSense D455 RGB-D observations across 14-DoF dual-arm and 28-DoF four-arm workspaces. CoWAM raises pooled success by +11.9 pp on two arms and +11.0 pp on four arms over Selective Control while cutting coordination violations by 10 pp in both regimes.</p>
+      <p class="lead">On two- and four-arm PiPER robots, π<sub>0.5</sub> proposes eight joint actions and UniWAM predicts their consequences. <b>CoWAM decides which action the team executes</b> by checking active obligations and weighing each alternative against the nominal action. Compared with Selective Control, success rises by 11.9 and 11.0 percentage points, respectively, and coordination violations fall by 10 points in both setups.</p>
     </div>
 
-    <div class="roles" data-reveal>
-      <div class="role-top"><b>Fine-Tuned π<sub>0.5</sub> Joint Proposer</b><span>14-DoF (2-arm) / 28-DoF (4-arm) joint action chunks · Flow Matching Action Expert samples K = 8 candidates (1 nominal + 7 alternatives)</span></div>
-      <div class="role-arrow" aria-hidden="true"></div>
-      <div class="role-row">
-        <div class="role"><b>Qwen3-VL-2B Reasoner</b><span>Physical reasoning over multi-view RGB, joint states, and natural-language instructions.</span></div>
-        <div class="role"><b>Joint Action Adapter</b><span>Trainable conditioning interface encoding arm identity, temporal index, and controls via attention.</span></div>
-        <div class="role"><b>Wan2.2-TI2V-5B Generator</b><span>Rolls out candidate-specific visual futures paired with RGB-D geometry and forward kinematics.</span></div>
+    <figure class="cw" id="piper" aria-label="CoWAM on physical PiPER robots">
+      <div class="cw-view">
+        <p>The frozen proposer pairs each joint action with a forecast. CoWAM checks timing, roles and clearance, then combines evidence from three verifiers. An alternative must pass all six checks. Otherwise, the controller keeps a valid nominal action or uses the task fallback.</p>
       </div>
-      <div class="role-arrow" aria-hidden="true"></div>
-      <div class="role-bottom"><b>Frozen CoWAM Selective Controller</b><span>Unchanged coordination contracts · 3-member verifier ensemble · all-must-pass gate → synchronized execution across all PiPER arms</span></div>
-    </div>
+      <figcaption>
+        <span class="cw-note">Physical deployment of CoWAM on PiPER robots.</span>
+        <a href="#framework">Method overview</a>
+      </figcaption>
+    </figure>
 
     <div class="grid2 mt">
       <div class="card" data-reveal>
@@ -434,6 +432,7 @@
 <script src="static/js/config.js"></script>
 <script src="static/js/data.js?v=5"></script>
 <script src="static/js/main.js?v=5"></script>
-<script src="static/js/framework.js?v=5"></script>
+<script src="static/js/physical.js?v=1"></script>
+<script src="static/js/framework.js?v=6"></script>
 </body>
 </html>

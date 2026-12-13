@@ -2,11 +2,8 @@
    All artwork is constructed here except the camera, forecast and depth samples. */
 (() => {
   'use strict';
-  const figure = document.getElementById('framework');
-  if (!figure) return;
-  const view = figure.querySelector('.cw-view');
-  const controls = figure.querySelector('.cw-controls');
-  const caption = figure.querySelector('.cw-note');
+  const method = document.getElementById('framework');
+  if (!method) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 850px)');
   const phases = [
@@ -25,7 +22,8 @@
     {nominal:false, safe:false, note:'No alternative qualifies and the nominal action fails synchronization. The controller invokes the task fallback.'}
   ];
   const modeNames = ['Override','Preserve','Abstain'];
-  const state = {phase:0, example:0, time:0, playing:!reduced.matches, visible:false, zoom:false};
+  const newState=()=>({phase:0, example:0, time:0, playing:!reduced.matches, visible:false, zoom:false});
+  const state=newState();
   const duration = 3900;
   const tone = c => 'var(--cw-'+c+')';
   const at = (x,y,body,extra='') => '<g transform="translate('+x+' '+y+')" '+extra+'>'+body+'</g>';
@@ -47,16 +45,29 @@
   const links = {
     detail: [1.35, 6, 6], stream: [2.25, 8, 9], route: [3.6, 11, 13], stage: [6.6, 14, 21]
   };
-  function wire(d,delay=0,level='detail',c='wire') {
-    const [width,tip]=links[level];
-    const end='class="cw-link" marker-end="url(#cw-tip-'+level+'-'+c+')"';
-    return path(d,c,width,end)+
-      path(d,'ink',width+1,'class="cw-packet" data-tip="'+tip+'" pathLength="100" style="--wait:'+delay+'s"');
+  function makeLinks(id) {
+    function wire(d,delay=0,level='detail',c='wire') {
+      const [width,tip]=links[level];
+      const end='class="cw-link" marker-end="url(#'+id+'-tip-'+level+'-'+c+')"';
+      return path(d,c,width,end)+
+        path(d,'ink',width+1,'class="cw-packet" data-tip="'+tip+'" pathLength="100" style="--wait:'+delay+'s"');
+    }
+    const stream=(d,delay=0)=>wire(d,delay,'stream');
+    const route=(d,delay=0)=>wire(d,delay,'route');
+    const flow=(x,y,length,direction='down')=>
+      wire('M'+x+' '+y+(direction==='down'?'v':'h')+length,0,'stage','brick');
+    function defs() {
+      const marker=(level,c)=>{
+        const [,length,height]=links[level];
+        return `<marker id="${id}-tip-${level}-${c}" markerWidth="${length}" markerHeight="${height}" refX="10" refY="5" viewBox="0 0 10 10" preserveAspectRatio="none" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="${tone(c)}"/></marker>`;
+      };
+      return '<defs><clipPath id="'+id+'-image" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".057" ry=".076"/></clipPath>'+
+        marker('detail','wire')+marker('stream','wire')+marker('route','wire')+
+        marker('stage','brick')+marker('stream','gold')+marker('stream','sage')+'</defs>';
+    }
+    return {wire,stream,route,flow,defs};
   }
-  const stream=(d,delay=0)=>wire(d,delay,'stream');
-  const route=(d,delay=0)=>wire(d,delay,'route');
-  const flow=(x,y,length,direction='down')=>
-    wire('M'+x+' '+y+(direction==='down'?'v':'h')+length,0,'stage','brick');
+  const {wire,stream,route,flow,defs}=makeLinks('cw');
   const image = (x,y,w,h,n) => at(x,y,
     `<image href="static/images/paper-${String(n).padStart(3,'0')}.jpg" width="${w}" height="${h}" clip-path="url(#cw-image)" preserveAspectRatio="xMidYMid slice"/>`);
   const op = (x,y,w,h,t,size=15) =>
@@ -69,15 +80,6 @@
       times(3,j=>timing(j*step,0,.25*j,text(step/2,21,j===2?'0':'1',17,j===2?'muted':'red','middle',650))));
   }
   const lock = (x,y,c) => at(x,y,path('M3 7V4a5 5 0 0 1 10 0v3',c,2)+rect(0,7,16,13,3,c,.25,1)+dot(8,13,1.8,c));
-  function defs() {
-    const marker=(level,c)=>{
-      const [,length,height]=links[level];
-      return `<marker id="cw-tip-${level}-${c}" markerWidth="${length}" markerHeight="${height}" refX="10" refY="5" viewBox="0 0 10 10" preserveAspectRatio="none" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="${tone(c)}"/></marker>`;
-    };
-    return '<defs><clipPath id="cw-image" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".057" ry=".076"/></clipPath>'+
-      marker('detail','wire')+marker('stream','wire')+marker('route','wire')+
-      marker('stage','brick')+marker('stream','gold')+marker('stream','sage')+'</defs>';
-  }
   // A token is a discrete cell. Coloured scans run through the projected channels.
   function tokens(x,y,w,h,n,m,colors,offset=0) {
     const dx=w/m,dy=h/n;
@@ -458,170 +460,199 @@
     return [1566,1080,pool+futures+contract+fusion+evidence+selection];
   }
 
-  const stageBar=controls.querySelector('.cw-stages');
-  const btn=cmd=>controls.querySelector('[data-cmd="'+cmd+'"]');
-  const dialog=document.createElement('dialog');
-  dialog.className='cw-reader';
-  dialog.setAttribute('aria-label','CoWAM method overview');
-  document.body.append(dialog);
-  const space=document.createElement('div');
-  const anchor=document.querySelector('.cw-return');
-  const buttons=phases.map(([label],i)=>{
-    const el=document.createElement('button');
-    el.type='button';
-    el.textContent=label;
-    el.addEventListener('click',()=>seek(i));
-    stageBar.append(el);
-    return el;
+  // Both figures use the same playback controls, with independent clocks and SVG IDs.
+  const piper=document.getElementById('piper');
+  if (piper) {
+    const controls=method.querySelector('.cw-controls').cloneNode(true);
+    controls.querySelector('.cw-stages').setAttribute('aria-label','Follow a hardware stage');
+    piper.querySelector('figcaption').before(controls);
+  }
+  mount(method,{
+    id:'cw', state, phases, scene, defs,
+    title:'CoWAM: Coordination contracts for multi-robot manipulation',
+    description:'Paired action forecasts share an ordered pool. Active predicates and ensemble evidence determine whether an alternative can replace the nominal action. The three paths illustrate override, preservation and fallback.',
+    note:()=>state.phase===6?cases[state.example].note:phases[state.phase][1],
+    focus:[[.09,.45],[.32,.81],[.50,.20],[.47,.66],[.72,.65],[.96,.40],[.96,.83]]
   });
-  let beatGroups=[], exposures=[], markers=[];
-  function render() {
-    const [w,h,art]=scene();
-    view.innerHTML=`<svg class="cw-svg" viewBox="0 0 ${w} ${h}" role="group" aria-labelledby="cw-title cw-desc">
-      <title id="cw-title">CoWAM: Coordination contracts for multi-robot manipulation</title>
-      <desc id="cw-desc">Paired action forecasts share an ordered pool. Active predicates and ensemble evidence determine whether an alternative can replace the nominal action. The three paths illustrate override, preservation and fallback.</desc>
-      ${defs()}${art}</svg>`;
-    // Stop shafts and pulses at the base of the arrowhead, even on short links.
-    for (const p of view.querySelectorAll('.cw-packet')) {
-      const length=p.getTotalLength(), head=Number(p.dataset.tip);
-      const shaft=Math.max(1,length-head*.94);
-      p.previousElementSibling.style.strokeDasharray=shaft+' '+(head+1);
-      p.style.strokeDasharray=Math.min(22,1200/length)+' 112';
-      p.style.setProperty('--end',-100*shaft/length);
-    }
-    beatGroups=[...view.querySelectorAll('[data-beat]')];
-    exposures=[...view.querySelectorAll('[data-frame]')];
-    markers=[...view.querySelectorAll('[data-bound]')];
-  }
-  function sample() {
-    const t=state.time/duration;
-    for(const img of exposures){
-      const j=Number(img.dataset.frame);
-      const frame=state.phase===0?Math.min(j,Math.floor(t*3.65)):j;
-      if (Number(img.dataset.current)===frame) continue;
-      img.dataset.current=frame;
-      img.style.visibility=frame===j?'hidden':'visible';
-      img.setAttribute('viewBox',(23+frame*266)+' 43 262 198');
-    }
-    for(const marker of markers) {
-      const move=state.phase===4?Math.max(0,Math.min(1,(t-.26)*1.8)):1;
-      const transform='translate('+Number(marker.dataset.bound)*move+' 0)';
-      if(marker.getAttribute('transform')!==transform) marker.setAttribute('transform',transform);
-    }
-    buttons[state.phase].style.setProperty('--portion',t);
-  }
-  function icon(cmd,glyph,label) {
-    const el=btn(cmd);
-    el.querySelector('use').setAttribute('href','#cw-'+glyph);
-    el.title=label; el.setAttribute('aria-label',label);
-  }
-  function phase(rebuild=false) {
-    if (rebuild||compact.matches) render();
-    if (compact.matches && state.zoom) view.scrollTo(0,0);
-    for(const el of beatGroups) {
-      const active=el.dataset.beat.split(' ').includes(String(state.phase));
-      el.classList.toggle('cw-live',active);
-    }
-    buttons.forEach((b,i)=>{
-      b.setAttribute('aria-pressed',String(i===state.phase));
-      if(i!==state.phase)b.style.removeProperty('--portion');
+  if (piper && window.COWAM_PHYSICAL) {
+    const links=makeLinks('piper');
+    const physical=window.COWAM_PHYSICAL({
+      at,times,text,math,sub,name,rect,dot,path,glyph,motion,op,lock,tokens,tick,timing,
+      ...links,compact,state:newState()
     });
-    caption.textContent=state.phase===6?cases[state.example].note:phases[state.phase][1];
-    sample();
+    mount(piper,physical);
   }
-  let request=0, last=0;
-  const finished=()=>state.phase===phases.length-1 && state.time===duration;
-  function run(now) {
-    if(last)state.time+=Math.min(now-last,120);
-    last=now;
-    if(state.time>=duration){
-      state.time=duration;
-      if(finished()){
-        state.playing=false;
-        sample();sync();
-        return;
+
+  function mount(figure,diagram) {
+    const {id,state,phases,scene,defs}=diagram;
+    const view=figure.querySelector('.cw-view');
+    const controls=figure.querySelector('.cw-controls');
+    const caption=figure.querySelector('.cw-note');
+    const stageBar=controls.querySelector('.cw-stages');
+    const btn=cmd=>controls.querySelector('[data-cmd="'+cmd+'"]');
+    const dialog=document.createElement('dialog');
+    dialog.className='cw-reader';
+    dialog.setAttribute('aria-label',figure.getAttribute('aria-label'));
+    document.body.append(dialog);
+    const space=document.createElement('div');
+    const buttons=phases.map(([label],i)=>{
+      const el=document.createElement('button');
+      el.type='button';
+      el.textContent=label;
+      el.addEventListener('click',()=>seek(i));
+      stageBar.append(el);
+      return el;
+    });
+    let beatGroups=[], exposures=[], markers=[], animateFrame;
+    function render() {
+      const [w,h,art]=scene();
+      view.innerHTML=`<svg class="cw-svg" viewBox="0 0 ${w} ${h}" role="group" aria-labelledby="${id}-title ${id}-desc">
+        <title id="${id}-title">${diagram.title}</title>
+        <desc id="${id}-desc">${diagram.description}</desc>
+        ${defs()}${art}</svg>`;
+      // Stop shafts and pulses at the base of the arrowhead, even on short links.
+      for (const p of view.querySelectorAll('.cw-packet')) {
+        const length=p.getTotalLength(), head=Number(p.dataset.tip);
+        const shaft=Math.max(1,length-head*.94);
+        p.previousElementSibling.style.strokeDasharray=shaft+' '+(head+1);
+        p.style.strokeDasharray=Math.min(22,1200/length)+' 112';
+        p.style.setProperty('--end',-100*shaft/length);
       }
-      state.time=0;
-      state.phase++;
-      phase();
-    } else sample();
-    request=requestAnimationFrame(run);
-  }
-  function sync() {
-    cancelAnimationFrame(request);
-    const active=state.playing&&(state.visible||dialog.open)&&!document.hidden;
-    last=0;
-    figure.classList.toggle('cw-paused',!active);
-    figure.classList.toggle('cw-still',!state.playing && state.time===duration);
-    icon('play',state.playing?'pause':'play',state.playing?'Pause animation':finished()?'Play again':'Play animation');
-    if(active)request=requestAnimationFrame(run);
-  }
-  function seek(i) {
-    state.phase=i; state.time=state.playing?0:duration;
-    phase(); sync();
-    if(state.zoom && !compact.matches) zoom(true);
-  }
-  function selectExample(button,focus) {
-    state.example=Number(button.dataset.example);
-    state.phase=6; state.time=state.playing?0:duration;
-    phase(true); sync();
-    if(focus)view.querySelector('[data-example="'+state.example+'"]').focus({preventScroll:true});
-  }
-  view.addEventListener('click',e=>{
-    const target=e.target.closest('[data-example]');
-    if(target)selectExample(target,false);
-  });
-  view.addEventListener('keydown',e=>{
-    if (e.target.hasAttribute('data-example') && (e.key==='Enter'||e.key===' ')) {
-      e.preventDefault();selectExample(e.target,true);
+      animateFrame=diagram.bind?.(view);
+      beatGroups=[...view.querySelectorAll('[data-beat]')];
+      exposures=[...view.querySelectorAll('[data-frame]')];
+      markers=[...view.querySelectorAll('[data-bound]')];
     }
-  });
-  btn('play').onclick=()=>{
-    if(finished())state.phase=0;
-    state.playing=!state.playing;
-    if(state.playing && state.time===duration){state.time=0;phase();}
-    sync();
-  };
-  btn('restart').onclick=()=>{
-    state.playing=true;state.phase=0;state.time=0;state.example=0;
-    phase(true);sync();
-  };
-  anchor?.addEventListener('click',()=>seek(5));
-  function zoom(enable) {
-    if(enable && !state.zoom && state.playing) {
-      state.playing=false;
+    function sample() {
+      const t=state.time/duration;
+      for(const img of exposures){
+        const j=Number(img.dataset.frame);
+        const frame=state.phase===0?Math.min(j,Math.floor(t*3.65)):j;
+        if (Number(img.dataset.current)===frame) continue;
+        img.dataset.current=frame;
+        img.style.visibility=frame===j?'hidden':'visible';
+        img.setAttribute('viewBox',(23+frame*266)+' 43 262 198');
+      }
+      for(const marker of markers) {
+        const move=state.phase===4?Math.max(0,Math.min(1,(t-.26)*1.8)):1;
+        const transform='translate('+Number(marker.dataset.bound)*move+' 0)';
+        if(marker.getAttribute('transform')!==transform) marker.setAttribute('transform',transform);
+      }
+      animateFrame?.(state.phase,t);
+      buttons[state.phase].style.setProperty('--portion',t);
+    }
+    function icon(cmd,glyph,label) {
+      const el=btn(cmd);
+      el.querySelector('use').setAttribute('href','#cw-'+glyph);
+      el.title=label; el.setAttribute('aria-label',label);
+    }
+    function phase(rebuild=false) {
+      if (rebuild||compact.matches) render();
+      if (compact.matches && state.zoom) view.scrollTo(0,0);
+      for(const el of beatGroups) {
+        const active=el.dataset.beat.split(' ').includes(String(state.phase));
+        el.classList.toggle('cw-live',active);
+      }
+      buttons.forEach((b,i)=>{
+        b.setAttribute('aria-pressed',String(i===state.phase));
+        if(i!==state.phase)b.style.removeProperty('--portion');
+      });
+      caption.textContent=diagram.note();
+      sample();
+    }
+    let request=0, last=0;
+    const finished=()=>state.phase===phases.length-1 && state.time===duration;
+    function run(now) {
+      if(last)state.time+=Math.min(now-last,120);
+      last=now;
+      if(state.time>=duration){
+        state.time=duration;
+        if(finished()){
+          state.playing=false;
+          sample();sync();
+          return;
+        }
+        state.time=0;
+        state.phase++;
+        phase();
+      } else sample();
+      request=requestAnimationFrame(run);
+    }
+    function sync() {
+      cancelAnimationFrame(request);
+      const active=state.playing&&(state.visible||dialog.open)&&!document.hidden;
+      last=0;
+      figure.classList.toggle('cw-paused',!active);
+      figure.classList.toggle('cw-still',!state.playing && state.time===duration);
+      icon('play',state.playing?'pause':'play',state.playing?'Pause animation':finished()?'Play again':'Play animation');
+      if(active)request=requestAnimationFrame(run);
+    }
+    function seek(i) {
+      state.phase=i; state.time=state.playing?0:duration;
+      phase(); sync();
+      if(state.zoom && !compact.matches) zoom(true);
+    }
+    function selectExample(button,focus) {
+      state.example=Number(button.dataset.example);
+      state.phase=phases.length-1; state.time=state.playing?0:duration;
+      phase(true); sync();
+      if(focus)view.querySelector('[data-example="'+state.example+'"]').focus({preventScroll:true});
+    }
+    view.addEventListener('click',e=>{
+      const target=e.target.closest('[data-example]');
+      if(target)selectExample(target,false);
+    });
+    view.addEventListener('keydown',e=>{
+      if (e.target.hasAttribute('data-example') && (e.key==='Enter'||e.key===' ')) {
+        e.preventDefault();selectExample(e.target,true);
+      }
+    });
+    btn('play').onclick=()=>{
+      if(finished())state.phase=0;
+      state.playing=!state.playing;
+      if(state.playing && state.time===duration){state.time=0;phase();}
       sync();
+    };
+    btn('restart').onclick=()=>{
+      state.playing=true;state.phase=0;state.time=0;state.example=0;
+      phase(true);sync();
+    };
+    if(figure===method) document.querySelector('.cw-return')?.addEventListener('click',()=>seek(5));
+    function zoom(enable) {
+      if(enable && !state.zoom && state.playing) {
+        state.playing=false;
+        sync();
+      }
+      state.zoom=enable;
+      figure.classList.toggle('cw-zoomed',enable);
+      icon('zoom',enable?'zoom-out':'zoom-in',enable?'Fit diagram':'Enlarge diagram');
+      if(enable&&!compact.matches) {
+        const [x,y]=diagram.focus[state.phase];
+        view.scrollTo(x*view.scrollWidth-view.clientWidth/2,y*view.scrollHeight-view.clientHeight/2);
+      } else view.scrollTo(0,0);
     }
-    state.zoom=enable;
-    figure.classList.toggle('cw-zoomed',enable);
-    icon('zoom',enable?'zoom-out':'zoom-in',enable?'Fit diagram':'Enlarge diagram');
-    if(enable&&!compact.matches) {
-      const x=[.09,.32,.50,.47,.72,.96,.96][state.phase];
-      const y=[.45,.81,.20,.66,.65,.40,.83][state.phase];
-      view.scrollTo(x*view.scrollWidth-view.clientWidth/2,y*view.scrollHeight-view.clientHeight/2);
-    } else view.scrollTo(0,0);
+    btn('expand').onclick=()=>{
+      if(dialog.open){dialog.close();return;}
+      space.style.height=figure.offsetHeight+'px';
+      figure.replaceWith(space);dialog.append(figure);dialog.showModal();
+      icon('expand','x','Close full screen');
+      btn('expand').focus({preventScroll:true});sync();
+    };
+    btn('zoom').onclick=()=>zoom(!state.zoom);
+    dialog.onclose=()=>{
+      space.replaceWith(figure);zoom(false);
+      icon('expand','maximize-2','Full screen');
+      btn('expand').focus({preventScroll:true});sync();
+    };
+    compact.addEventListener('change',()=>{zoom(false);phase(true);});
+    reduced.addEventListener('change',()=>{if(reduced.matches){state.playing=false;state.time=duration;phase();sync();}});
+    document.addEventListener('visibilitychange',sync);
+    // Don't spend the first stage while only the very top of the figure is visible.
+    const seen=new IntersectionObserver(([entry])=>{
+      state.visible=entry.isIntersecting && entry.intersectionRatio>=.3;
+      sync();
+    },{threshold:.3});
+    if(!state.playing)state.time=duration;
+    phase(true);controls.hidden=false;sync();seen.observe(view);
   }
-  btn('expand').onclick=()=>{
-    if(dialog.open){dialog.close();return;}
-    space.style.height=figure.offsetHeight+'px';
-    figure.replaceWith(space);dialog.append(figure);dialog.showModal();
-    icon('expand','x','Close full screen');
-    btn('expand').focus({preventScroll:true});sync();
-  };
-  btn('zoom').onclick=()=>zoom(!state.zoom);
-  dialog.onclose=()=>{
-    space.replaceWith(figure);zoom(false);
-    icon('expand','maximize-2','Full screen');
-    btn('expand').focus({preventScroll:true});sync();
-  };
-  compact.addEventListener('change',()=>{zoom(false);phase(true);});
-  reduced.addEventListener('change',()=>{if(reduced.matches){state.playing=false;state.time=duration;phase();sync();}});
-  document.addEventListener('visibilitychange',sync);
-  // Don't spend the first stage while only the very top of the figure is visible.
-  const seen=new IntersectionObserver(([entry])=>{
-    state.visible=entry.isIntersecting && entry.intersectionRatio>=.3;
-    sync();
-  },{threshold:.3});
-  if(!state.playing)state.time=duration;
-  phase(true);controls.hidden=false;sync();seen.observe(view);
 })();
