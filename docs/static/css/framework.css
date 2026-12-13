@@ -1,0 +1,108 @@
+/* Figure 2: the page itself is the canvas. */
+.cw {
+  --cw-bg:var(--bg); --cw-ink:var(--text); --cw-muted:#bcafad;
+  --cw-wire:#c4bdc1; --cw-line:#756668; --cw-red:#ff957d;
+  --cw-blue:#86c8f4; --cw-cyan:#8edadd; --cw-mint:#80d9bc;
+  --cw-green:#94daa0; --cw-gold:#f8c580; --cw-violet:#c3a9ff; --cw-rose:#ff897e;
+  width:min(1520px,calc(100% - 56px)); margin:0 auto;
+  scroll-margin-top:84px; color:var(--cw-ink);
+}
+[data-theme="light"] .cw {
+  --cw-ink:#221f25; --cw-muted:#5d565e; --cw-wire:#585363; --cw-line:#a59da5;
+  --cw-red:#a23323; --cw-blue:#236596; --cw-cyan:#257188; --cw-mint:#147766;
+  --cw-green:#237237; --cw-gold:#94540b; --cw-violet:#69439b; --cw-rose:#b33530;
+}
+.cw-symbols {position:absolute}
+.cw-static img,.cw-svg {display:block;width:100%;height:auto}
+.cw-view {width:100%;overflow:hidden;position:relative}
+.cw-svg {font-family:var(--sans);letter-spacing:0;line-height:normal}
+.cw-math {font-family:"Cambria Math","Times New Roman",serif;font-style:italic}
+.cw-logo-day,[data-theme="light"] .cw-logo-night {display:none}
+[data-theme="light"] .cw-logo-day {display:block}
+.cw-case {cursor:pointer}
+.cw-case:is(:hover,:focus-visible) rect {stroke-width:2;stroke-opacity:1;fill-opacity:.22}
+.cw-case:focus-visible {outline:2px solid var(--cw-blue)}
+.cw-packet,.cw-switch-alt,.cw-scan {opacity:0}
+.cw-packet {animation:cw-flow 3s linear var(--wait) infinite;stroke-width:3.6;pointer-events:none}
+.cw-trace {animation:cw-flow 2.6s ease-in-out infinite;stroke-dasharray:12 102}
+.cw-live .cw-trace {stroke:var(--cw-ink);animation-duration:1.95s}
+.cw-live .cw-packet {stroke:var(--cw-ink);stroke-width:4;animation-duration:1.35s}
+.cw-gru rect {animation:cw-unit 2.9s ease-in-out var(--wait) infinite}
+.cw-live .cw-gru rect {animation-duration:1.95s}
+.cw-scan {animation:cw-scan 3.4s ease-in-out infinite}
+.cw-cell {animation:cw-read 4.1s ease-in-out var(--wait) infinite}
+.cw-live .cw-cell {animation:cw-read 1.95s ease var(--wait) infinite}
+.cw-live .cw-scan {animation:cw-scan 1.9s ease-in-out infinite}
+.cw-live .cw-signal {animation:cw-fire 2.1s var(--wait) ease-in-out infinite}
+.cw-live .cw-switch {animation:cw-route 3.9s linear both}
+.cw-live .cw-switch-alt {animation:cw-route 3.9s linear reverse both}
+.cw-live .cw-tick {stroke-dasharray:1;animation:cw-mark .56s var(--wait) ease-out both}
+.cw.cw-paused .cw-svg * {animation-play-state:paused}
+.cw.cw-paused .cw-tick {animation:none}
+@keyframes cw-unit {
+  0%,45%,100%{fill-opacity:.10;stroke-opacity:.6}
+  16%{fill-opacity:.42;stroke-opacity:1}
+}
+@keyframes cw-flow {
+  0%{stroke-dashoffset:12;opacity:0}
+  12%,79%{opacity:1}
+  100%{stroke-dashoffset:-100;opacity:0}
+}
+@keyframes cw-read {
+  0%,44%,100%{fill-opacity:var(--ink-strength,.36)}
+  17%{fill-opacity:.98}
+}
+@keyframes cw-scan {
+  0%{transform:translateX(0);opacity:0}
+  15%,85%{opacity:.92}
+  100%{transform:translateX(var(--span));opacity:0}
+}
+@keyframes cw-fire {0%,58%,100%{opacity:1}22%{opacity:.4}}
+@keyframes cw-route {0%,49.9%{opacity:1}50%,100%{opacity:0}}
+@keyframes cw-mark {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.cw-controls:not([hidden]),.cw-actions,.cw-stages,.cw figcaption {display:flex;align-items:center}
+.cw-controls,.cw figcaption {max-width:1100px;margin:auto;justify-content:space-between;gap:12px}
+.cw-controls {padding:18px 0 10px;border-bottom:1px solid var(--line2)}
+.cw button {border:0;padding:0;background:transparent;color:var(--cw-muted)}
+.cw button:is(:hover,:focus-visible) {color:var(--cw-ink)}
+.cw button:focus-visible {outline:2px solid var(--cw-blue);outline-offset:1px}
+.cw-actions button {display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.cw-actions button:hover {background:var(--track)}
+.cw-actions svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cw-stages {flex:1;justify-content:space-evenly}
+.cw-stages button {position:relative;font-size:15px;font-weight:550;padding:8px 5px}
+.cw-stages button[aria-pressed=true] {color:var(--cw-red)}
+.cw-stages button[aria-pressed=true]::after {content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:currentColor;transform-origin:left;transform:scaleX(var(--portion,0))}
+.cw figcaption {align-items:baseline;padding-top:12px;min-height:72px;color:var(--copy);font-size:16px;line-height:1.5}
+.cw figcaption a,.cw-return {font-size:14px;color:var(--glight);white-space:nowrap}
+.cw figcaption a:hover,.cw-return:hover {text-decoration:underline}
+.cw-reader {position:fixed;inset:0;border:none;padding:12px;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg)}
+.cw-reader::backdrop {background:var(--bg)}
+body:has(.cw-reader[open]) {overflow:hidden}
+.cw-reader .cw {display:flex;flex-direction:column;justify-content:center;width:100%;height:100%;max-width:none}
+.cw-reader .cw-view {flex:1;min-height:0}
+.cw-reader .cw-svg {height:100%}
+.cw-reader .cw-controls,.cw-reader figcaption {width:100%;flex-shrink:0}
+.cw-zoomed .cw-view {overflow:auto;overscroll-behavior:contain;max-height:74vh}
+.cw-zoomed .cw-svg {width:165%;min-width:1740px;height:auto}
+.cw-reader .cw-zoomed .cw-view {max-height:none}
+@media(max-width:850px){
+  .cw {width:calc(100% - 32px)}
+  .cw-view {aspect-ratio:460/550;max-height:65svh}
+  .cw-svg {height:100%}
+  .cw-controls:not([hidden]) {flex-wrap:wrap;row-gap:0;padding:4px 0 8px}
+  .cw-stages {order:-1;flex-basis:100%;display:flex;justify-content:center;gap:1px 6px;flex-wrap:wrap}
+  .cw-stages button {flex:0 0 calc(25% - 6px);font-size:14px;padding:7px 1px}
+  .cw figcaption {flex-wrap:wrap;gap:6px;min-height:136px;font-size:15px}
+  .cw-note {width:100%;min-height:90px}
+  .cw-reader .cw-view {aspect-ratio:auto;max-height:none}
+  .cw-zoomed .cw-svg {min-width:610px}
+  .cw figcaption a {margin-left:auto}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .cw-reader figcaption {display:none}
+  .cw-reader .cw-controls {padding:0;flex-wrap:nowrap}
+  .cw-reader .cw-stages {flex:1;order:0;display:flex}
+  .cw-reader .cw-stages button {font-size:12px}
+  .cw-reader .cw-actions button {width:31px}
+}

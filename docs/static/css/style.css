@@ -168,7 +168,6 @@ h3{font-size:19px;margin:0;font-weight:650}
 
 .abstract{font-size:17.5px;line-height:1.78;color:var(--copy);margin:0}
 
-
 /* paper figure showcase frames */
 .fig-card{margin:0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));display:flex;flex-direction:column}
 .fig-card.mt{margin-top:22px}
@@ -249,6 +248,18 @@ tr.sep td{border-top:1px solid var(--line2)}
 .table-wrap.compact table{font-size:13.5px}.table-wrap.compact th,.table-wrap.compact td{padding:7px 10px}
 .tnote{color:var(--muted);font-size:13px;margin:10px 0 0;line-height:1.5}
 
+/* modular physical architecture block */
+.roles{display:grid;justify-items:center;gap:14px;padding:26px;border-radius:var(--radius);border:1px solid var(--line);background:radial-gradient(640px 240px at 50% 0%,rgba(216,90,66,.12),transparent),var(--panel)}
+.role-top,.role-bottom{display:flex;flex-direction:column;align-items:center;gap:4px;padding:15px 30px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);min-width:min(540px,100%);text-align:center}
+.role-top b,.role-bottom b{font:600 14.5px var(--mono);letter-spacing:.22em;text-transform:uppercase}
+.role-bottom{border-color:rgba(216,90,66,.65);background:rgba(216,90,66,.07)}.role-bottom b{color:var(--glight)}
+.role-top span,.role-bottom span{color:var(--muted);font-size:14px}
+.role-row{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:14px;width:100%;justify-content:center}
+.role{padding:16px 18px;border-radius:12px;border:1px solid rgba(216,90,66,.46);background:rgba(216,90,66,.07)}
+.role b{display:block;font:600 13px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--glight);margin-bottom:4px}
+.role span{color:var(--copy);font-size:14px;line-height:1.45}
+.role-arrow{width:2px;height:24px;background:linear-gradient(180deg,var(--g),rgba(216,90,66,.2));position:relative}
+.role-arrow::after{content:"";position:absolute;left:-5px;bottom:-2px;border:6px solid transparent;border-top-color:var(--g);border-bottom:0}
 
 /* gallery */
 .vgrid{display:grid;gap:18px;margin-top:16px}
@@ -353,9 +364,12 @@ body:has(.lightbox.is-open){overflow:hidden}
   #motionToggle{--edge:16px;bottom:16px;width:44px;height:44px}
   .lead,.abstract,.tldr{font-size:17px}
   .fig-card figcaption{flex-wrap:wrap;gap:10px}
+  .role-top,.role-bottom{min-width:0;width:100%;max-width:540px}
+  .role-row,.role{min-width:0}
   .bib pre{padding:54px 16px 18px;font-size:12px}
   .grid2,.grid3,.vgrid.g2{grid-template-columns:1fr}.span2{grid-column:auto}
   .ctx-out{grid-template-columns:1fr 1fr}.ctx-bars{grid-column:1/-1;order:3}
+  .role-row{grid-template-columns:1fr}
 }
 @media (max-width:680px){
   /* Leave a clear touch target for CoCo in either corner. */
@@ -375,9 +389,10 @@ body:has(.lightbox.is-open){overflow:hidden}
   .wrap{width:calc(100% - 32px)}
   h2{font-size:26px}.section-subtitle{font-size:18px}
   .lead,.abstract,.tldr{font-size:16px}
-  .card,.stat{padding:15px}
+  .card,.stat,.roles{padding:15px}
   .fig-stage.light{padding:5px}
   .stats{gap:10px}.stat b{font-size:27px}
+  .role-top,.role-bottom{padding:12px}.role-top b,.role-bottom b{letter-spacing:0}
   .legend>span,.pill,.src,.grp{white-space:normal;overflow-wrap:anywhere}
   .lightbox{padding:12px}.lightbox-cap{font-size:13px}.lightbox-inner img{max-height:65svh}
   .tab{font-size:13px;padding:8px 13px;min-height:44px}

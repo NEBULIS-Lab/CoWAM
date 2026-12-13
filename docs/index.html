@@ -22,7 +22,7 @@
 </script>
 <link rel="icon" href="static/images/cowam-logo-dark.svg" type="image/svg+xml" sizes="any">
 <link rel="stylesheet" href="static/css/style.css?v=4">
-<link rel="stylesheet" href="static/css/architecture.css">
+<link rel="stylesheet" href="static/css/framework.css">
 <script defer src="static/web-pet/mascot.js"></script>
 <noscript><style>[data-reveal]{opacity:1;transform:none}img[data-src]{display:none}</style></noscript>
 </head>
@@ -140,91 +140,38 @@
     </div>
 
     <!-- Lucide controls, ISC (static/images/lucide-license.txt) -->
-    <svg class="plate-icons" width="0" height="0" aria-hidden="true"><defs>
-      <symbol id="plate-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
-      <symbol id="plate-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /></symbol>
-      <symbol id="plate-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
-      <symbol id="plate-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
-      <symbol id="plate-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
-      <symbol id="plate-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /></symbol>
-      <symbol id="plate-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="8" x2="14" y1="11" y2="11" /></symbol>
-      <symbol id="plate-maximize-2" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" /></symbol>
-      <symbol id="plate-minimize-2" viewBox="0 0 24 24"><path d="m14 10 7-7" /> <path d="M20 10h-6V4" /> <path d="m3 21 7-7" /> <path d="M4 14h6v6" /></symbol>
-      <symbol id="plate-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></symbol>
-      <symbol id="plate-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+    <svg class="cw-symbols" width="0" height="0" aria-hidden="true"><defs>
+      <symbol id="cw-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+      <symbol id="cw-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /></symbol>
+      <symbol id="cw-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+      <symbol id="cw-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /></symbol>
+      <symbol id="cw-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="8" x2="14" y1="11" y2="11" /></symbol>
+      <symbol id="cw-maximize-2" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" /></symbol>
+      <symbol id="cw-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
     </defs></svg>
-
-    <figure id="method-map" class="fig-card mt" data-reveal>
-      <div class="map-sheet">
-      <div class="fig-stage light" data-zoom data-caption="CoWAM overview and method framework: frozen multi-arm proposer and WAM produce a shared world-action candidate pool evaluated by typed coordination contracts, event-conditioned ensemble verification, and an all-must-pass selective intervention gate.">
-        <img data-src="static/images/fig_method_overview.png" width="3528" height="2176" alt="CoWAM architecture: shared candidates, coordination contracts, event-conditioned verifier ensemble and selective intervention gate">
-        <noscript><img src="static/images/fig_method_overview.png" alt="CoWAM overview and method framework"></noscript>
-        <span class="zoom-hint">Full figure</span>
-      </div>
-      <div class="map-areas" aria-hidden="true">
-        <a href="#detail-pool" tabindex="-1" title="A. WAM Candidate Pool"></a>
-        <a href="#detail-contracts" tabindex="-1" title="B. Coordination Contracts"></a>
-        <a href="#detail-verifier" tabindex="-1" title="C. Event-Conditioned Verifier"></a>
-        <a href="#detail-gate" tabindex="-1" title="D. Selective Intervention Gate"></a>
-      </div>
-      </div>
-      <figcaption>
-        <span><b>Figure 2 · CoWAM overview and method framework.</b> Predicted joint futures are checked against active coordination contracts before any candidate can override the nominal multi-arm policy chunk.</span>
-        <a class="map-zoom" href="static/images/fig_method_overview.png" aria-label="Enlarge the original Figure 2"><svg aria-hidden="true"><use href="#plate-zoom-in"/></svg> Figure 2</a>
-      </figcaption>
-    </figure>
-    <nav class="plate-index" aria-label="Figure 2 details">
-        <a href="#detail-pool"><b>A</b> Candidate Pool</a>
-        <a href="#detail-contracts"><b>B</b> Contracts</a>
-        <a href="#detail-verifier"><b>C</b> Verifier</a>
-        <a href="#detail-gate"><b>D</b> Intervention Gate</a>
-    </nav>
-
-    <figure id="detail-pool" class="paper-plate" data-plate="pool">
-      <div class="plate-line">
-        <h3><span>A</span> WAM Candidate Pool</h3>
-        <a class="plate-source" href="static/architecture/pool.svg" target="_blank" rel="noopener" aria-label="Open WAM Candidate Pool SVG in a new tab">SVG <svg aria-hidden="true"><use href="#plate-arrow-up-right"/></svg></a>
-      </div>
-      <div class="plate-art" style="--height:856">
-        <img src="static/architecture/pool.svg" width="1800" height="856" alt="Each joint action stays paired with its own forecast. Three examples from Figure 2 show the nominal action, an inadmissible candidate and an alternative." loading="lazy">
-      </div>
-      <figcaption>Each joint action stays paired with its own forecast. Three examples from Figure 2 show the nominal action, an inadmissible candidate and an alternative.</figcaption>
-    </figure>
-
-    <figure id="detail-contracts" class="paper-plate" data-plate="contracts">
-      <div class="plate-line">
-        <h3><span>B</span> Coordination Contracts</h3>
-        <a class="plate-source" href="static/architecture/contracts.svg" target="_blank" rel="noopener" aria-label="Open Coordination Contracts SVG in a new tab">SVG <svg aria-hidden="true"><use href="#plate-arrow-up-right"/></svg></a>
-      </div>
-      <div class="plate-art" style="--height:1040">
-        <img src="static/architecture/contracts.svg" width="1800" height="1040" alt="The lift phase activates synchronization and role checks. In this example, candidates 1 and 5 fail different obligations. Inactive checks have no veto." loading="lazy">
-      </div>
-      <figcaption>The lift phase activates synchronization and role checks. In this example, candidates 1 and 5 fail different obligations. Inactive checks have no veto.</figcaption>
-    </figure>
-
-    <figure id="detail-verifier" class="paper-plate" data-plate="verifier">
-      <div class="plate-line">
-        <h3><span>C</span> Event-Conditioned Verifier</h3>
-        <a class="plate-source" href="static/architecture/verifier.svg" target="_blank" rel="noopener" aria-label="Open Event-Conditioned Verifier SVG in a new tab">SVG <svg aria-hidden="true"><use href="#plate-arrow-up-right"/></svg></a>
-      </div>
-      <div class="plate-art" style="--height:1040">
-        <img src="static/architecture/verifier.svg" width="1800" height="1040" alt="Each member encodes one future source and the matching action. Eight event logits and a progress estimate feed the ensemble statistics used by the gate." loading="lazy">
-      </div>
-      <figcaption>Each member encodes one future source and the matching action. Eight event logits and a progress estimate feed the ensemble statistics used by the gate.</figcaption>
-    </figure>
-
-    <figure id="detail-gate" class="paper-plate" data-plate="gate">
-      <div class="plate-line">
-        <h3><span>D</span> Selective Intervention Gate</h3>
-        <a class="plate-source" href="static/architecture/gate.svg" target="_blank" rel="noopener" aria-label="Open Selective Intervention Gate SVG in a new tab">SVG <svg aria-hidden="true"><use href="#plate-arrow-up-right"/></svg></a>
-      </div>
-      <div class="plate-art" style="--height:1040">
-        <img src="static/architecture/gate.svg" width="1800" height="1040" alt="Candidate 1 has the highest score but fails the contract. Candidates 4 and 7 pass all six tests and tie on score, so the original order selects 4." loading="lazy">
-      </div>
-      <figcaption>Candidate 1 has the highest score but fails the contract. Candidates 4 and 7 pass all six tests and tie on score, so the original order selects 4.</figcaption>
-    </figure>
-    <div class="plate-links"><a href="#method-map">Back to Figure 2</a><a href="#thrExplorer">Gate-threshold sensitivity</a></div>
   </div>
+  <figure class="cw" id="framework" aria-label="Animated CoWAM method overview">
+    <div class="cw-view">
+      <a href="static/images/fig_method_overview.png" class="cw-static">
+        <img loading="lazy" src="static/images/fig_method_overview.png" width="3528" height="2176" alt="CoWAM method: ordered candidate pool, coordination contracts, event-conditioned verification and selective intervention">
+      </a>
+    </div>
+    <div class="cw-controls" hidden>
+      <div class="cw-actions">
+        <button type="button" data-cmd="play" title="Pause animation" aria-label="Pause animation"><svg aria-hidden="true"><use href="#cw-pause"/></svg></button>
+        <button type="button" data-cmd="restart" title="Replay from the start" aria-label="Replay from the start"><svg aria-hidden="true"><use href="#cw-rotate-ccw"/></svg></button>
+      </div>
+      <div class="cw-stages" role="group" aria-label="Follow a method stage"></div>
+      <div class="cw-actions">
+        <button type="button" data-cmd="zoom" title="Enlarge diagram" aria-label="Enlarge diagram"><svg aria-hidden="true"><use href="#cw-zoom-in"/></svg></button>
+        <button type="button" data-cmd="expand" title="Full screen" aria-label="Full screen"><svg aria-hidden="true"><use href="#cw-maximize-2"/></svg></button>
+      </div>
+    </div>
+    <figcaption>
+      <span class="cw-note">Figure 2. One decision in the CoWAM execution loop.</span>
+      <a href="static/images/fig_method_overview.png" target="_blank" rel="noopener">Paper Fig. 2</a>
+    </figcaption>
+  </figure>
 </section>
 
 <!-- ═════════════ 02 · RESULTS ═════════════ -->
@@ -273,16 +220,17 @@
       <p class="lead">Deployed via a staged, frozen modular stack (<b>fine-tuned π<sub>0.5</sub> + action-conditioned UniWAM + CoWAM</b>) with RealSense D455 RGB-D observations across 14-DoF dual-arm and 28-DoF four-arm workspaces. CoWAM raises pooled success by +11.9 pp on two arms and +11.0 pp on four arms over Selective Control while cutting coordination violations by 10 pp in both regimes.</p>
     </div>
 
-    <figure id="detail-hardware" class="paper-plate" data-plate="hardware">
-      <div class="plate-line">
-        <h3><span>PiPER</span> Physical Multi-Arm Execution</h3>
-        <a class="plate-source" href="static/architecture/hardware.svg" target="_blank" rel="noopener" aria-label="Open Physical Multi-Arm Execution SVG in a new tab">SVG <svg aria-hidden="true"><use href="#plate-arrow-up-right"/></svg></a>
+    <div class="roles" data-reveal>
+      <div class="role-top"><b>Fine-Tuned π<sub>0.5</sub> Joint Proposer</b><span>14-DoF (2-arm) / 28-DoF (4-arm) joint action chunks · Flow Matching Action Expert samples K = 8 candidates (1 nominal + 7 alternatives)</span></div>
+      <div class="role-arrow" aria-hidden="true"></div>
+      <div class="role-row">
+        <div class="role"><b>Qwen3-VL-2B Reasoner</b><span>Physical reasoning over multi-view RGB, joint states, and natural-language instructions.</span></div>
+        <div class="role"><b>Joint Action Adapter</b><span>Trainable conditioning interface encoding arm identity, temporal index, and controls via attention.</span></div>
+        <div class="role"><b>Wan2.2-TI2V-5B Generator</b><span>Rolls out candidate-specific visual futures paired with RGB-D geometry and forward kinematics.</span></div>
       </div>
-      <div class="plate-art" style="--height:703">
-        <img src="static/architecture/hardware.svg" width="1800" height="703" alt="The action adapter binds arm identity, time and controls to each forecast. CoWAM selects a whole joint command for synchronous execution." loading="lazy">
-      </div>
-      <figcaption>The action adapter binds arm identity, time and controls to each forecast. CoWAM selects a whole joint command for synchronous execution.</figcaption>
-    </figure>
+      <div class="role-arrow" aria-hidden="true"></div>
+      <div class="role-bottom"><b>Frozen CoWAM Selective Controller</b><span>Unchanged coordination contracts · 3-member verifier ensemble · all-must-pass gate → synchronized execution across all PiPER arms</span></div>
+    </div>
 
     <div class="grid2 mt">
       <div class="card" data-reveal>
@@ -362,12 +310,7 @@
     </div>
 
     <div class="card explorer" id="thrExplorer" data-reveal>
-      <div class="card-h"><h3>Gate-threshold sensitivity explorer</h3><a href="#detail-gate" class="gate-back">D · Six gate conditions</a></div>
-      <p class="gate-context">Contract validity is a hard requirement. The sweep varies the calibrated thresholds together, from stricter to looser settings (Table S12).</p>
-      <picture class="gate-equations">
-        <source media="(max-width: 760px)" srcset="static/architecture/conditions-mobile.svg">
-        <img loading="lazy" src="static/architecture/conditions.svg" width="1800" height="168" alt="An alternative must pass the hard contract, risk cap, utility retention test, opportunity floor, confidence floor and score margin. Arrows indicate the passing side of each threshold.">
-      </picture>
+      <div class="card-h"><h3>Gate-threshold sensitivity explorer</h3><a class="cw-return" href="#framework">Six gate conditions in Figure 2</a></div>
       <div class="ctx-timeline" id="thrTimeline" aria-hidden="true"></div>
       <input type="range" id="thrSlider" min="0" max="4" step="1" value="2" aria-label="Joint threshold scale">
       <div class="ctx-ticks"><span>0.75× Strict</span><span>0.90×</span><span>1.00× Default</span><span>1.10×</span><span>1.25× Loose</span></div>
@@ -491,6 +434,6 @@
 <script src="static/js/config.js"></script>
 <script src="static/js/data.js"></script>
 <script src="static/js/main.js?v=4"></script>
-<script src="static/js/architecture.js"></script>
+<script src="static/js/framework.js"></script>
 </body>
 </html>
