@@ -1,44 +1,45 @@
 /* Figure 2: the page itself is the canvas. */
 .cw {
-  --cw-bg:var(--bg); --cw-ink:var(--text); --cw-muted:#bcafad;
-  --cw-wire:#c4bdc1; --cw-line:#756668; --cw-red:#ff957d;
-  --cw-blue:#86c8f4; --cw-cyan:#8edadd; --cw-mint:#80d9bc;
-  --cw-green:#94daa0; --cw-gold:#f8c580; --cw-violet:#c3a9ff; --cw-rose:#ff897e;
-  width:min(1520px,calc(100% - 56px)); margin:0 auto;
+  --cw-bg:var(--bg); --cw-ink:var(--text); --cw-muted:var(--secondary);
+  --cw-wire:#b9aca8; --cw-line:#78645d; --cw-red:var(--number);
+  --cw-brick:var(--g); --cw-teal:#94c5c6; --cw-green:#9acdb2;
+  --cw-inactive:.38;
   scroll-margin-top:84px; color:var(--cw-ink);
 }
 [data-theme="light"] .cw {
-  --cw-ink:#221f25; --cw-muted:#5d565e; --cw-wire:#585363; --cw-line:#a59da5;
-  --cw-red:#a23323; --cw-blue:#236596; --cw-cyan:#257188; --cw-mint:#147766;
-  --cw-green:#237237; --cw-gold:#94540b; --cw-violet:#69439b; --cw-rose:#b33530;
+  --cw-wire:#746760; --cw-line:#ab9890; --cw-teal:#286371; --cw-green:#226446;
+  --cw-inactive:.40;
 }
 .cw-symbols {position:absolute}
 .cw-static img,.cw-svg {display:block;width:100%;height:auto}
 .cw-view {width:100%;overflow:hidden;position:relative}
 .cw-svg {font-family:var(--sans);letter-spacing:0;line-height:normal}
 .cw-math {font-family:"Cambria Math","Times New Roman",serif;font-style:italic}
-.cw-logo-day,[data-theme="light"] .cw-logo-night {display:none}
-[data-theme="light"] .cw-logo-day {display:block}
+/* While playing, only one stage has motion. Pausing restores the complete diagram. */
+.cw-svg [data-beat] {transition:opacity .28s ease}
+.cw:not(.cw-paused) [data-beat]:not(.cw-live) {opacity:var(--cw-inactive)}
+.cw [data-beat]:focus-within {opacity:1}
 .cw-case {cursor:pointer}
 .cw-case:is(:hover,:focus-visible) rect {stroke-width:2;stroke-opacity:1;fill-opacity:.22}
-.cw-case:focus-visible {outline:2px solid var(--cw-blue)}
-.cw-packet,.cw-switch-alt,.cw-scan {opacity:0}
-.cw-packet {animation:cw-flow 3s linear var(--wait) infinite;stroke-width:3.6;pointer-events:none}
-.cw-trace {animation:cw-flow 2.6s ease-in-out infinite;stroke-dasharray:12 102}
-.cw-live .cw-trace {stroke:var(--cw-ink);animation-duration:1.95s}
-.cw-live .cw-packet {stroke:var(--cw-ink);stroke-width:4;animation-duration:1.35s}
-.cw-gru rect {animation:cw-unit 2.9s ease-in-out var(--wait) infinite}
-.cw-live .cw-gru rect {animation-duration:1.95s}
-.cw-scan {animation:cw-scan 3.4s ease-in-out infinite}
-.cw-cell {animation:cw-read 4.1s ease-in-out var(--wait) infinite}
+.cw-case:focus-visible {outline:2px solid var(--cw-red)}
+.cw-packet,.cw-switch-alt,.cw-scan,.cw-trace {opacity:0}
+.cw-packet {pointer-events:none}
+.cw-live .cw-packet {animation:cw-flow 1.5s linear var(--wait) infinite;stroke-width:3.6;stroke:var(--cw-ink)}
+.cw-live .cw-trace {animation:cw-flow 1.95s ease-in-out infinite;stroke-dasharray:12 102;stroke:var(--cw-ink)}
+.cw-selected path:first-child {stroke-width:2.8}
+.cw-live .cw-case[aria-pressed=true] rect {animation:cw-unit 1.95s .8s ease-in-out infinite}
+.cw-live .cw-gru rect {animation:cw-unit 1.95s ease-in-out var(--wait) infinite}
 .cw-live .cw-cell {animation:cw-read 1.95s ease var(--wait) infinite}
-.cw-live .cw-scan {animation:cw-scan 1.9s ease-in-out infinite}
-.cw-live .cw-signal {animation:cw-fire 2.1s var(--wait) ease-in-out infinite}
+.cw-live .cw-scan {animation:cw-scan 1.95s ease-in-out infinite}
+.cw-live .cw-signal {animation:cw-fire 1.95s var(--wait) ease-in-out infinite}
 .cw-live .cw-switch {animation:cw-route 3.9s linear both}
 .cw-live .cw-switch-alt {animation:cw-route 3.9s linear reverse both}
 .cw-live .cw-tick {stroke-dasharray:1;animation:cw-mark .56s var(--wait) ease-out both}
 .cw.cw-paused .cw-svg * {animation-play-state:paused}
 .cw.cw-paused .cw-tick {animation:none}
+@media(prefers-reduced-motion:reduce){
+  .cw-svg [data-beat] {transition:none}
+}
 @keyframes cw-unit {
   0%,45%,100%{fill-opacity:.10;stroke-opacity:.6}
   16%{fill-opacity:.42;stroke-opacity:1}
@@ -61,11 +62,11 @@
 @keyframes cw-route {0%,49.9%{opacity:1}50%,100%{opacity:0}}
 @keyframes cw-mark {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .cw-controls:not([hidden]),.cw-actions,.cw-stages,.cw figcaption {display:flex;align-items:center}
-.cw-controls,.cw figcaption {max-width:1100px;margin:auto;justify-content:space-between;gap:12px}
+.cw-controls,.cw figcaption {max-width:var(--wrap);margin:auto;justify-content:space-between;gap:12px}
 .cw-controls {padding:18px 0 10px;border-bottom:1px solid var(--line2)}
 .cw button {border:0;padding:0;background:transparent;color:var(--cw-muted)}
 .cw button:is(:hover,:focus-visible) {color:var(--cw-ink)}
-.cw button:focus-visible {outline:2px solid var(--cw-blue);outline-offset:1px}
+.cw button:focus-visible {outline:2px solid var(--cw-red);outline-offset:1px}
 .cw-actions button {display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
 .cw-actions button:hover {background:var(--track)}
 .cw-actions svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -87,7 +88,6 @@ body:has(.cw-reader[open]) {overflow:hidden}
 .cw-zoomed .cw-svg {width:165%;min-width:1740px;height:auto}
 .cw-reader .cw-zoomed .cw-view {max-height:none}
 @media(max-width:850px){
-  .cw {width:calc(100% - 32px)}
   .cw-view {aspect-ratio:460/550;max-height:65svh}
   .cw-svg {height:100%}
   .cw-controls:not([hidden]) {flex-wrap:wrap;row-gap:0;padding:4px 0 8px}

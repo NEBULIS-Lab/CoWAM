@@ -46,12 +46,17 @@
   const wire = (d,c='wire',arrow=true,delay=0) =>
     path(d,c,1.65,arrow?'marker-end="url(#cw-tip-'+c+')"':'')+
     path(d,c,3.6,'class="cw-packet" pathLength="100" style="--wait:'+delay+'s"');
+  // Solid arrows mark stage transitions; the smaller arrows stay inside a computation.
+  const flow = (x,y,length,direction='down',width=1) =>
+    at(x,y,'<g transform="rotate('+(direction==='down'?0:-90)+') scale('+width+' 1)">'+
+      glyph('M-3 0H3V'+(length-12)+'H10L0 '+length+'L-10 '+(length-12)+'H-3Z','brick')+
+      path('M0 0V'+(length-9),'wire',3,'class="cw-packet" pathLength="100" style="--wait:0s"')+'</g>');
   const image = (x,y,w,h,n) => `<image href="static/images/paper-${String(n).padStart(3,'0')}.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
-  const tag = (x,y,w,h,t,c='violet',size=14) =>
+  const tag = (x,y,w,h,t,c='red',size=14) =>
     rect(x,y,w,h,5,c,.10,.63)+text(x+w/2,y+h/2+size*.33,t,size,c,'middle',610);
-  const add = (x,y,c='mint',t='+') => dot(x,y,11,'bg')+rect(x-11,y-11,22,22,11,c,.1,1)+text(x,y+5,t,18,c);
+  const add = (x,y,c='teal',t='+') => dot(x,y,11,'bg')+rect(x-11,y-11,22,22,11,c,.1,1)+text(x,y+5,t,18,c);
   const lock = (x,y,c) => at(x,y,path('M3 7V4a5 5 0 0 1 10 0v3',c,2)+rect(0,7,16,13,3,c,.25,1)+dot(8,13,1.8,c));
-  const defs = () => '<defs>'+['wire','blue','violet','mint','gold','red','green','rose'].map(c=>
+  const defs = () => '<defs>'+['wire','teal','red','green'].map(c=>
     `<marker id="cw-tip-${c}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 7 3.5 0 7Z" fill="${tone(c)}"/></marker>`
   ).join('')+'</defs>';
   // A token is a discrete cell. Coloured scans run through the projected channels.
@@ -75,23 +80,23 @@
     return at(x,y,content,'class="cw-signal" style="--wait:'+delay+'s"');
   }
   function tick(x,y,value,delay=0) {
-    const c=value==null?'muted':value?'green':'rose';
+    const c=value==null?'muted':value?'green':'red';
     return at(x,y,dot(0,0,10,c,'opacity=".15"')+
       path(value==null?'M-4 0H4':value?'M-5 0l3.5 4 7-8':'M-4-4l8 8M-4 4l8-8',c,2.4,
       'pathLength="1" class="cw-tick" style="--wait:'+delay+'s"'));
   }
   function encoderStack(x,y) {
-    return at(x,y,times(4,i=>timing(10*i,6*i,.17*i,glyph('M0 10 21 0V66L0 76Z','blue',.27+i*.08)))+lock(15,39,'blue'));
+    return at(x,y,times(4,i=>timing(10*i,6*i,.17*i,glyph('M0 10 21 0V66L0 76Z','teal',.27+i*.08)))+lock(15,39,'teal'));
   }
 
   function observation() {
     return motion(0, title(9,28,'A','WAM Candidate Pool')+
       rect(9,46,294,158,8,'red',.08,.6)+image(15,52,195,146,0)+image(214,52,83,71,1)+image(214,127,83,71,2)+
-      wire('M156 204V234','red')+
-      at(24,245,times(4,i=>timing(i*5,-i*5,i*.13,glyph('M0 9 15 0H59V45L44 54H0Z','blue',.15)))+
-      lock(27,18,'ink'))+
-      name(119,260,'Frozen proposer','ink',18)+name(119,285,'+ frozen WAM','ink',18)+
-      text(156,328,'Shared identities and order',16,'muted')+wire('M156 338V365','red'));
+      flow(156,211,34)+
+      at(24,251,times(4,i=>timing(i*5,-i*5,i*.13,glyph('M0 9 15 0H59V45L44 54H0Z','teal',.15)))+
+      lock(27,18,'red'))+
+      name(110,271,'Frozen proposer','ink',19)+name(110,296,'+ frozen WAM','ink',19)+
+      text(156,333,'Shared identities and order',17,'muted')+flow(156,345,34));
   }
   const films=[5,7,9];
   function film(n) {
@@ -105,28 +110,28 @@
   function pocketPool() {
     return motion(0,title(18,27,'A','WAM Candidate Pool')+
       image(19,48,118,86,0)+image(141,48,55,41,1)+image(141,93,55,41,2)+
-      wire('M198 90H224','blue')+lock(235,56,'blue')+
+      flow(202,90,26,'right',.84)+lock(235,56,'teal')+
       name(265,72,'Frozen proposer','ink',17)+name(265,97,'+ frozen WAM','ink',17)+
       text(334,130,'Shared observation',16,'muted')+
-      wire('M229 136V160','blue')+
+      flow(229,134,28,'down',.84)+
       times(3,i=>at(24,166+i*125,
         math(24,42,'i = '+i,21)+name(0,70,['Nominal','Alt. A','Alt. B'][i],'ink',17)+
-        tokens(0,85,64,22,2,6,['blue','mint'])+wire('M73 52H105','blue')+
+        tokens(0,85,64,22,2,6,['teal','wire'])+wire('M73 52H105','teal')+
         at(110,0,'<g transform="scale(1.08)">'+film(i)+'</g>'))));
   }
   function rollouts() {
-    return motion(0,name(9,16,'Action','mint',15)+math(74,16,'a'+sub('i'),17,'mint')+
-      name(110,16,'Predicted future','blue',15)+math(247,16,'ẑ'+sub('i'),17,'blue')+
+    return motion(0,name(9,16,'Action','teal',15)+math(74,16,'a'+sub('i'),17,'teal')+
+      name(110,16,'Predicted future','teal',15)+math(247,16,'ẑ'+sub('i'),17,'teal')+
       times(3,i=>at(16,36+i*147,
         text(0,17,'i = '+i,16,'ink','start',650,'cw-math')+
         name(53,17,['Nominal','Alternative A','Alternative B'][i],'ink',16)+
-        tokens(210,4,68,17,2,7,['blue','mint'],i)+at(0,28,film(i))))+
-      (compact.matches?'':wire('M152 466V486','gold')));
+        tokens(210,4,68,17,2,7,['teal','wire'],i)+at(0,28,film(i))))+
+      (compact.matches?'':flow(152,462,23,'down',.7)));
   }
   function mask() {
-    return motion(1,tag(14,1,282,36,'Task phase   ·   Lift','gold',16)+wire('M155 37V60','gold')+
+    return motion(1,tag(14,1,282,36,'Task phase   ·   Lift','red',16)+wire('M155 37V60','red')+
       name(18,84,'Active mask','ink',16)+math(140,84,'m'+sub('t'),19)+
-      times(3,j=>timing(174+j*38,61,.28*j,tag(0,0,34,30,j===2?'0':'1',j===2?'muted':'gold',17))));
+      times(3,j=>timing(174+j*38,61,.28*j,tag(0,0,34,30,j===2?'0':'1',j===2?'muted':'red',17))));
   }
 
   function tracer(d,c) {
@@ -134,31 +139,32 @@
   }
   function predicates() {
     return motion(1,title(8,28,'B','Coordination Contracts')+
-      name(10,64,'Sync.','blue',15)+
-      tracer('M102 66H122V52H182V66H204','blue')+tracer('M102 82H142V70H196V82H204','mint')+
-      timing(122,52,.22,dot(0,0,4,'blue'))+timing(142,70,.57,dot(0,0,4,'mint'))+
+      name(10,64,'Sync.','teal',15)+
+      tracer('M102 66H122V52H182V66H204','teal')+tracer('M102 82H142V70H196V82H204','red')+
+      timing(122,52,.22,dot(0,0,4,'teal'))+timing(142,70,.57,dot(0,0,4,'red'))+
       math(253,71,'Δt ≤ δ',19)+
-      name(10,116,'Role','mint',15)+
-      times(2,i=>at(111,104+i*22,dot(0,0,6,i?'mint':'blue')+wire('M10 0H74',i?'mint':'blue')+rect(76,-6,13,12,2,i?'mint':'blue',.3)))+
+      name(10,116,'Role','teal',15)+
+      ['teal','red'].map((color,i)=>at(111,104+i*22,dot(0,0,6,color)+wire('M10 0H74',color)+
+        rect(76,-6,13,12,2,color,.3))).join('')+
       text(253,117,'Assignment',14,'muted')+
-      name(10,170,'Collision','violet',15)+
-      tracer('M102 146Q155 169 204 154','blue')+tracer('M102 181Q155 157 204 175','mint')+
-      timing(153,159,.43,dot(0,0,4,'blue')+dot(0,10,4,'mint'))+math(253,171,'d'+sub('min')+' ≥ δ',18)+
+      name(10,170,'Collision','red',15)+
+      tracer('M102 146Q155 169 204 154','teal')+tracer('M102 181Q155 157 204 175','red')+
+      timing(153,159,.43,dot(0,0,4,'teal')+dot(0,10,4,'red'))+math(253,171,'d'+sub('min')+' ≥ δ',18)+
       path('M10 199H300','line',1)+
       math(154,230,'g'+sub('i')+' = ∏'+sub('e')+' (1 − m'+sub('t,e')+' + m'+sub('t,e')+' c'+sub('i,e')+')',19)+
       text(154,260,'Inactive predicates contribute 1',15,'muted'));
   }
 
   function visual() {
-    const streams=['blue','cyan','mint'];
+    const streams=['teal','red','teal'];
     return motion(2,
-      name(6,20,'Visual future','blue',17)+name(159,20,'Projection','ink',15)+name(285,20,'View aggregation','ink',15)+
+      name(6,20,'Visual future','teal',17)+name(159,20,'Projection','ink',15)+name(285,20,'View aggregation','ink',15)+
       image(6,38,82,61,17)+image(6,119,82,61,19)+
-      text(47,113,'RGB',14,'blue')+text(47,197,'Depth',14,'cyan')+
-      wire('M88 69H107','blue')+wire('M88 150H101V124H107','cyan')+
-      encoderStack(107,55)+text(131,171,'LeWM',14,'blue','middle',650)+
-      wire('M88 150H95V204H123','mint')+
-      path('M123 204h7l4-9 6 5 9-9 9 13h7v-10','mint',2)+text(149,223,'8-D geometry',13,'muted')+
+      text(47,113,'RGB',14,'teal')+text(47,197,'Depth',14,'teal')+
+      wire('M88 69H107','teal')+wire('M88 150H101V124H107','teal')+
+      encoderStack(107,55)+text(131,171,'LeWM',14,'teal','middle',650)+
+      wire('M88 150H95V204H123','teal')+
+      path('M123 204h7l4-9 6 5 9-9 9 13h7v-10','teal',2)+text(149,223,'8-D geometry',13,'muted')+
       times(3,j=>{
         const c=streams[j],top=[69,132,194][j];
         return at(0,top,wire('M165 0H182',c)+
@@ -167,103 +173,105 @@
           tokens(303,-16,48,33,3,4,c,j)+wire('M352 0H370',c)+
           tag(370,-15,55,30,'Mean',c,14)+wire('M425 0H453',c));
       })+
-      math(286,43,'v'+sub('j'),16,'blue')+math(286,106,'v'+sub('j'),16,'cyan')+math(286,168,'v'+sub('j'),16,'mint')+
+      math(286,43,'v'+sub('j'),16,'teal')+math(286,106,'v'+sub('j'),16,'teal')+math(286,168,'v'+sub('j'),16,'teal')+
       times(3,j=>at(454,54+63*j,tokens(0,0,32,30,4,3,streams[j],j)))+
       path('M492 54h6V210h-6','wire')+
-      name(8,256,'Proprioception','gold',15)+text(64,278,'16-D',14,'muted')+
-      tokens(134,240,62,39,4,5,'gold')+wire('M197 260H217','gold')+tag(217,244,70,32,'Linear','gold',15)+
-      wire('M287 260H314','gold')+tokens(317,240,63,39,4,5,'gold')+
-      wire(compact.matches?'M380 260H498V293':'M380 260H507Q516 260 516 251V209H526','gold')+
-      text(242,306,'Independent projections to 192-D per stream',15,'muted'));
+      name(8,256,'Proprioception','red',15)+text(64,278,'16-D',14,'muted')+
+      tokens(134,240,62,39,4,5,'red')+wire('M197 260H217','red')+tag(217,244,70,32,'Linear','red',15)+
+      wire('M287 260H314','red')+tokens(317,240,63,39,4,5,'red')+
+      text(435,266,'pₜ · 192-D',16,'red','middle',600)+
+      text(248,305,'Independent projections to 192-D per stream',16,'muted'));
   }
-  function recurrent(x,y,width,c,top=true) {
+  function recurrent(x,y,width,c) {
     const dx=(width-49)/3;
-    return at(x,y,times(4,j=>at(dx*j,0,at(0,0,tag(0,0,49,29,'GRU',c,14),'class="cw-gru" style="--wait:'+j*.38+'s"')+
-      (j===3?'':wire('M49 14H'+dx,c,true,.39*j))+
-      (top ? text(24,-10,'t+'+(j+1),13,'muted') : ''))));
+    return at(x,y,times(4,j=>at(dx*j,0,
+      at(0,0,tag(0,0,49,29,'GRU',c,14),'class="cw-gru" style="--wait:'+j*.38+'s"')+
+      (j===3?'':wire('M49 14H'+dx,c,true,.39*j)))));
   }
   function temporal() {
-    return motion(2,name(5,20,'Visual sequence','blue',17)+
-      text(307,20,'4 steps',14,'muted','end')+
-      grid(1,49,101,75,'blue',4,6)+
-      times(4,i=>text(133,60+i*21,'t+'+(i+1),13,'muted','start'))+
-      text(64,149,'3 × 192-D',14,'muted')+wire('M64 154V180','blue')+
-      tag(6,181,116,42,'Concat','blue',15)+
-      text(66,243,'4 × 768',15,'muted')+
-      at(170,39,rect(0,0,142,141,8,'violet',.055,.4,'4 4')+
-        tag(12,10,118,29,'Linear','violet')+wire('M71 39V55','violet')+
-        tag(12,56,118,29,'LayerNorm','violet')+wire('M71 85V101','violet')+
-        tag(12,102,118,29,'GELU','violet'))+
-      wire('M122 202H163V29H241V48','violet')+
-      wire('M241 171V195','violet')+tokens(191,197,101,30,4,8,'violet')+
-      text(241,243,'4 × 192',14,'muted')+
-      wire('M297 211H320V250H22V262','violet')+
-      recurrent(2,262,249,'violet',false)+wire('M252 276H271','violet')+tokens(273,261,43,30,1,4,'violet')+
-      text(125,312,'Temporal GRU',15,'violet')+text(294,312,'192-D',14,'muted'));
+    return motion(2,name(5,20,'Visual sequence','teal',18)+
+      text(307,20,'4 steps',16,'muted','end')+
+      grid(1,49,101,63,'teal',4,6)+
+      times(4,i=>text(130,57+i*18,'t+'+(i+1),14,'muted','start'))+
+      text(59,135,'3 × 192-D',15,'muted')+wire('M59 137V147','teal')+
+      tag(4,147,117,32,'Concat  ∥  pₜ','teal',16)+text(63,199,'4 × 768',15,'muted')+
+      wire('M121 163H142Q158 163 158 147V87Q158 70 175 70H193','red')+
+      at(182,44,
+        tag(12,11,118,31,'Linear','red',15)+wire('M71 42V59','red')+
+        tag(12,60,118,31,'LayerNorm','red',15)+wire('M71 91V108','red')+
+        tag(12,109,118,31,'GELU','red',15))+
+      path('M26 217V208H253V184M93 208V217M160 208V217M227 208V217','red')+
+      times(4,j=>at(2+j*67,217,tokens(0,0,49,23,2,4,'red',j)+wire('M24 23V44','red',true,.39*j)))+
+      text(288,234,'4 × 192',15,'muted')+
+      recurrent(2,262,250,'red')+wire('M252 276H271','red')+tokens(273,261,43,30,1,4,'red')+
+      text(125,312,'Temporal GRU',16,'red')+text(273,312,'fᵥ · 192-D',16,'teal','middle',600));
   }
 
   function structured() {
-    return motion(2,name(8,22,'Structured future','mint',17)+text(501,21,'Alternative source',14,'muted','end')+
-      tokens(10,44,54,40,4,5,'mint')+text(36,105,'65-D',14,'muted')+wire('M64 64H84','mint')+
-      tag(85,43,92,42,'Projection','mint')+text(131,105,'192-D',14,'muted')+
-      wire('M177 64H199','mint')+recurrent(200,49,228,'mint',false)+text(313,105,'Temporal GRU',14,'muted')+
-      wire('M428 64H450','mint')+tokens(453,49,49,29,1,5,'mint')+text(477,105,'192-D',14,'muted'));
+    return motion(compact.matches?3:2,name(8,22,'Structured future','teal',17)+text(501,21,'Alternative source',14,'muted','end')+
+      tokens(10,44,54,40,4,5,'teal')+text(36,105,'65-D',14,'muted')+wire('M64 64H84','teal')+
+      tag(85,43,92,42,'Projection','teal')+text(131,105,'192-D',14,'muted')+
+      wire('M177 64H199','teal')+recurrent(200,49,228,'teal')+text(313,105,'Temporal GRU',14,'muted')+
+      wire('M428 64H450','teal')+tokens(453,49,49,29,1,5,'teal')+text(470,105,'fₛₜ · 192-D',16,'teal','middle',600));
   }
   function actions() {
-    return motion(3,name(8,22,'Joint action encoding','gold',17)+text(501,21,'Source-specific adapter',14,'muted','end')+
+    return motion(3,name(8,22,'Joint action encoding','red',17)+text(501,21,'Source-specific adapter',14,'muted','end')+
       times(2,j=>at(0,56+48*j,
-        name(8,5,j?'Right':'Left',j?'mint':'blue',15)+tokens(58,-13,43,26,2,5,j?'mint':'blue')+
-        wire('M102 0H117','gold')+tag(118,-14,72,28,'7 → 192','gold')+wire('M190 0H209','gold')+
-        add(220,0,'gold')+math(220,-15,j?'eᵣ':'eₗ',16,'gold')+
-        wire('M231 0H244V'+(j?-13:13)+'H256','gold')))+
-      tokens(258,54,59,52,4,4,['blue','blue','mint','mint'])+text(288,129,'384-D',14,'muted')+
-      wire('M317 80H337','gold')+tag(338,62,64,36,'Linear','gold',15)+
-      wire('M402 80H421','gold')+tag(422,62,78,36,'GRU','gold',16)+text(461,121,'192-D',14,'muted'));
+        name(8,5,j?'Right':'Left',j?'red':'teal',16)+tokens(58,-13,43,26,2,5,j?'red':'teal')+
+        wire('M102 0H117','red')+tag(118,-14,72,28,'7 → 192','red')+wire('M190 0H209','red')+
+        add(220,0,'red')+math(220,-15,j?'eᵣ':'eₗ',16,'red')+
+        wire('M231 0L256 '+(j?-10:10),j?'red':'teal')))+
+      tokens(258,54,59,52,4,4,['teal','teal','red','red'])+text(288,129,'384-D',14,'muted')+
+      wire('M317 80H337','red')+tag(338,62,64,36,'Linear','red',15)+
+      wire('M402 80H421','red')+tag(422,62,78,36,'GRU','red',16)+text(461,121,'aₛ · 192-D',16,'red','middle',600));
   }
 
   function router() {
     return motion(3,path('M3 23L37 35V71L3 83Z','wire')+
-      dot(12,40,3.5,'violet')+dot(12,66,3.5,'mint')+dot(30,53,3.5,'wire')+
-      path('M12 40L30 53','violet',2.7,'class="cw-switch"')+
-      path('M12 66L30 53','mint',2.7,'class="cw-switch-alt"')+
-      math(18,14,'s',18)+wire('M37 53H47V173','violet')+
-      text(10,117,'ID',13,'muted')+tokens(-3,126,25,21,2,3,'violet')+
-      wire('M9 148V185H35','violet')+add(47,185,'violet')+
-      add(10,230,'gold','×')+math(10,262,'α',19,'gold')+wire('M21 230H28V204L39 193','gold')+
-      wire(compact.matches?'M58 185H71V82H131':'M47 197V278H-105V287','violet'));
+      dot(12,40,3.5,'teal')+dot(12,66,3.5,'teal')+dot(30,53,3.5,'wire')+
+      path('M12 40L30 53','teal',2.7,'class="cw-switch"')+
+      path('M12 66L30 53','teal',2.7,'class="cw-switch-alt"')+
+      math(18,14,'s',18)+wire('M37 53H54V121','teal')+
+      text(9,109,'ID',15,'muted')+tokens(-5,123,27,21,2,3,'red')+
+      wire('M22 133H42','red')+add(54,133,'red')+
+      wire('M54 145V203','red')+add(54,215,'red')+
+      add(7,215,'red','×')+math(7,246,'α',19,'red')+wire('M18 215H42','red')+
+      (compact.matches?wire('M65 215H110','red')+math(129,221,'h'+sub('i'),22,'red'):
+        wire('M54 227V284Q54 296 42 296H-43','red')));
   }
   function heads() {
-    return motion(3,name(5,23,'Fused candidate','violet',17)+
+    return motion(3,name(5,23,'Fused candidate','red',18)+
       math(110,55,'h'+sub('i')+' = f'+sub('s')+' + α a'+sub('s')+' + b'+sub('s'),18)+
-      tokens(47,71,127,19,1,10,'violet')+wire('M110 90V106H53V119','violet')+
-      wire('M110 106H170V119','green')+
-      tag(2,120,102,29,'LayerNorm','violet')+wire('M53 149V160','violet')+
-      tag(2,161,102,29,'Dropout','violet')+wire('M53 190V201','violet')+
-      tag(2,202,102,29,'Linear','violet')+
-      tag(126,120,88,29,'Linear','green')+wire('M170 149V204','green')+
-      math(170,224,'Δ',24,'green')+
-      wire('M53 231V244','violet')+wire('M170 231V244','green')+
-      tokens(2,246,145,18,1,8,channels)+tokens(147,246,32,18,1,1,'green')+
-      text(74,284,'8 event logits',14,'violet')+text(181,284,'Progress',14,'green'));
+      tokens(47,71,127,19,1,10,'red')+wire('M110 90V106H53V119','red')+
+      wire('M110 106H170V119','teal')+
+      tag(2,120,102,29,'LayerNorm','red')+wire('M53 149V160','red')+
+      tag(2,161,102,29,'Dropout','red')+wire('M53 190V201','red')+
+      tag(2,202,102,29,'Linear','red')+
+      tag(126,120,88,29,'Linear','teal')+wire('M170 149V204','teal')+
+      math(170,224,'Δ',24,'teal')+
+      wire('M53 231V244','red')+wire('M170 231V244','teal')+
+      tokens(2,246,145,18,1,8,channels)+tokens(147,246,32,18,1,1,'teal')+
+      math(204,261,'ŷ'+sub('i'),21,'red')+
+      text(74,284,'8 event logits',15,'red')+text(181,284,'Progress',15,'teal'));
   }
-  const channels = ['violet','gold','gold','violet','violet','gold','violet','mint'];
+  const channels = ['red','red','wire','red','red','wire','red','red'];
 
   function ensemble() {
-    const swatches=channels.concat('green');
-    return motion(4,name(7,20,'Independent ensemble','violet',17)+
-      text(250,20,'×3',16,'violet','end',650)+
+    const swatches=channels.concat('teal');
+    return motion(4,name(7,20,'Independent ensemble','red',17)+
+      text(250,20,'×3',16,'red','end',650)+
       times(3,i=>at(0,39+i*28,math(24,15,'M'+sub(i+1),17)+tokens(49,0,194,20,1,9,swatches,i*3)))+
-      text(146,139,'3 × 9 predictions',14,'muted')+
-      wire('M45 102H40V149H68V162','violet')+wire('M246 102H251V149H193V162','violet')+
-      tag(14,163,109,32,'Mean  μ','violet',16)+tag(138,163,109,32,'Std. dev.  σ','violet',16)+
-      wire('M69 195V215','violet')+wire('M193 195V215','violet')+
-      name(9,235,'Event-aware evidence','mint',17)+
-      text(48,267,'Mask',15,'muted')+times(3,j=>timing(84+j*48,246,.25*j,tag(0,0,43,28,j===2?'0':'1',j===2?'muted':'gold')))+
-      wire(compact.matches?'M130 277V284':'M130 277V302','mint'));
+      text(147,139,'ŷᵢ  ·  3 × 9 predictions',15,'muted')+
+      wire('M69 116V162','red')+wire('M223 116V162','red')+
+      tag(14,163,109,32,'Mean  μ','red',16)+tag(138,163,109,32,'Std. dev.  σ','red',16)+
+      wire('M69 195V215','red')+wire('M193 195V215','red')+
+      name(9,235,'Event-aware evidence','teal',17)+
+      text(48,267,'Mask',15,'muted')+times(3,j=>timing(84+j*48,246,.25*j,tag(0,0,43,28,j===2?'0':'1',j===2?'muted':'red')))+
+      wire(compact.matches?'M130 277V284':'M130 277V302','teal'));
   }
   function bounds(safe) {
     return motion(4,times(2,j=>{
-      const c=j?'green':'gold',dir=j?-1:1,span=j?69:safe?43:83;
+      const c=j?'teal':'red',dir=j?-1:1,span=j?69:safe?43:83;
       return at(0,6+j*85,
         name(6,17,j?'Utility':'Risk',c,16)+math(161,17,j?'U⁻ = μᵤ − κᵤ σᵤ':'R⁺ = μᵣ + κᵣ σᵣ',17,c)+
         path('M9 51H247','wire',1.25)+path('M130 37V60','wire')+
@@ -274,36 +282,30 @@
         at(130,51,'<g data-bound="'+(span*dir)+'">'+glyph('M0-7 7 0 0 7-7 0Z',c)+'</g>'));
     })+
       path('M5 178H256','line',1)+
-      times(4,j=>timing(3+64*j,190,.25*j,tag(0,0,60,30,['R⁺','U⁻','ô','Q'][j],['gold','green','blue','violet'][j],17)))+
+      times(4,j=>timing(3+64*j,190,.25*j,tag(0,0,60,30,['R⁺','U⁻','ô','Q'][j],['red','teal','teal','red'][j],17)))+
       math(130,252,'S'+sub('i')+' = U⁻'+sub('i')+' + λₒ ô'+sub('i')+' − λᵣ R⁺'+sub('i'),19));
   }
 
-  function logo() {
-    return '<image class="cw-logo-night" href="static/images/cowam-logo-dark.svg" x="16" y="0" width="72" height="52"/>'+
-      '<image class="cw-logo-day" href="static/images/cowam-logo-light.svg" x="16" y="0" width="72" height="52"/>'+
-      name(102,41,'CoWAM','red',44);
-  }
   function gate(bits) {
     return motion(5,name(9,23,'Selective Intervention Gate','red',20)+
       text(9,51,'All conditions must pass',15,'muted','start')+math(282,51,'i = 2',17)+
       times(6,j=>{
-        const c=['mint','gold','green','blue','violet','red'][j];
         const formulas=['g'+sub('i')+' = 1','R⁺'+sub('i')+' ≤ τᵣ','U⁻'+sub('i')+' ≥ U⁻₀ − εᵤ','ô'+sub('i')+' ≥ τₒ','Q'+sub('i')+' ≥ τ'+sub('q'),'S'+sub('i')+' − S₀ ≥ τₘ'];
-        return at(8,68+37*j,rect(0,0,300,33,4,c,.1,0)+rect(0,1,3.5,31,1,c,.92,0)+
-          name(13,22,['Contract','Risk','Utility','Opportunity','Confidence','Margin'][j],c,15)+
-          math(189,22,formulas[j],17.5)+tick(278,16,bits[j],j*.35));
+        return at(8,68+37*j,rect(0,0,300,33,3,'brick',.09,0)+rect(0,1,3.5,31,1,'brick',.9,0)+
+          name(13,22,['Contract','Risk','Utility','Opportunity','Confidence','Margin'][j],'ink',16)+
+          math(189,22,formulas[j],18.5)+tick(278,16,bits[j],j*.35));
       })+text(10,315,'Eligible alternative',16,'ink','start',650)+
-      math(256,315,'G₂ = '+Number(bits.every(Boolean)),19,bits.every(Boolean)?'green':'rose'));
+      math(256,315,'G₂ = '+Number(bits.every(Boolean)),19,bits.every(Boolean)?'green':'red'));
   }
   function table(rows) {
-    return motion(1,name(8,24,'Active obligations','mint',19)+
+    return motion(1,name(8,24,'Active obligations','red',21)+
       text(309,24,'Lift',15,'muted','end')+
       times(3,j=>text(156+65*j,57,['Nominal','Alt. A','Alt. B'][j],14,'muted'))+
       times(3,j=>at(0,80+33*j,path('M8-15H309','line',1)+
         name(8,5,['Lift in sync','Roles match','Clearance'][j],j===2?'muted':'ink',15)+
         times(3,i=>tick(156+65*i,0,rows[i][j],.33*j+.17*i))))+
       path('M8 164H309','wire',1)+math(41,190,'g'+sub('i'),19)+
-      times(3,i=>timing(156+65*i,189,1.6+.16*i,text(0,0,rows[i].includes(false)?'0':'1',17,rows[i].includes(false)?'rose':'green','middle',700))));
+      times(3,i=>timing(156+65*i,189,1.6+.16*i,text(0,0,rows[i].includes(false)?'0':'1',17,rows[i].includes(false)?'red':'green','middle',700))));
   }
 
   function decision(outcome) {
@@ -315,18 +317,18 @@
         text(73,28,modeNames[i],18,color,'middle',700)+text(73,53,desc,14,active?'ink':'muted')+
         '<title>Trace the '+modeNames[i].toLowerCase()+' example</title>',
         'class="cw-case" data-example="'+i+'" role="button" tabindex="0" aria-label="Trace '+modeNames[i]+' example" aria-pressed="'+active+'"')+
-        (active?wire(line,color):path(line,'muted',1.25,'opacity=".5"'));
+        (active?at(0,0,wire(line,color),'class="cw-selected"'):path(line,'muted',1.25,'opacity=".5"'));
     };
     return motion(6,title(8,26,'D','Selective Intervention')+
       text(8,56,'Illustrative decision paths',15,'muted','start')+
-      tag(8,88,111,51,'Eligible set?','violet',15)+
+      tag(8,88,111,51,'Eligible set?','red',15)+
       text(140,105,'Yes',13,'muted')+text(79,166,'No',13,'muted','start')+
-      (on(0)?path('M63 139V203','muted',1.25,'opacity=".45"'):wire('M63 139V203','blue'))+
-      rect(8,203,111,66,6,'blue',.08,.7)+text(63,227,'Nominal',15,'blue','middle',600)+math(63,252,'g₀ = 1 ?',18)+
+      (on(0)?path('M63 139V203','muted',1.25,'opacity=".45"'):wire('M63 139V203','teal'))+
+      rect(8,203,111,66,6,'teal',.08,.7)+text(63,227,'Nominal',15,'teal','middle',600)+math(63,252,'g₀ = 1 ?',18)+
       text(140,221,'Yes',13,'muted')+text(72,300,'No',13,'muted','start')+
       branch(0,164,77,'M119 113H164','Execute a₂','green')+
-      branch(1,164,199,'M119 236H164','Execute a₀','blue')+
-      branch(2,164,311,'M63 269V348H164','Task fallback','gold')+
+      branch(1,164,199,'M119 236H164','Execute a₀','teal')+
+      branch(2,164,311,'M63 269V348H164','Task fallback','red')+
       math(235,170,'i* = arg max S'+sub('i'),17,'muted'));
   }
 
@@ -345,55 +347,59 @@
         ()=>part('pool',0,5,pocketPool()),
         ()=>part('contracts',74,0,predicates())+
           part('mask',74,276,mask())+part('matrix',74,370,table(rows)),
-        ()=>part('vision',6,7,visual(),.85)+part('temporal',96,272,temporal(),.85)+
-          motion(2,wire('M429 255V278H74V444H101','gold')+
-            wire('M429 117H448V301H152V309','blue')),
+        ()=>part('vision',6,7,visual(),.85)+part('temporal',96,285,temporal(),.85)+
+          motion(2,path('M24 278H436','line',1)),
         ()=>part('structured',10,7,structured(),.84)+part('joint',10,123,actions(),.84)+
-          part('router',129,259,router(),.84)+part('heads',201,256,heads(),.84)+
-          motion(3,wire('M432 60H448V245H107V314H131','mint')+
-            wire('M431 190H439V235H85V452H128','gold')+
-            text(48,291,'Visual',16,'violet')+wire('M77 292H131','violet')),
-        ()=>part('statistics',98,3,ensemble())+part('bounds',98,289,bounds(ex.safe))+motion(4,wire('M228 287V294','mint')),
+          part('router',98,265,router(),.87)+part('heads',236,253,heads(),.89)+
+          motion(3,path('M24 250H436','line',1)+
+            text(44,300,'fᵥ',19,'teal')+wire('M64 300H100','teal')+
+            text(44,322,'fₛₜ',19,'teal')+wire('M64 322H100','teal')+
+            text(44,452,'aₛ',19,'red')+wire('M64 452H93','red')),
+        ()=>part('statistics',98,3,ensemble())+part('bounds',98,289,bounds(ex.safe))+motion(4,wire('M228 287V294','teal')),
         ()=>part('gate',38,5,gate(bits),1.2),
         ()=>part('decision',41,6,decision(outcome),1.18)
       ];
       return [460,[550,570,558,519,558,402,480][key],steps[key]()];
     }
 
-    const plate=rect(1,2,316,993,13,'line',0,.86,'6 6')+
+    // The three columns share a baseline. Match named features at distant handoffs
+    // rather than routing lines through intervening operations.
+    const pool=motion(0,rect(2,3,315,997,11,'line',0,.78,'6 6'))+
       part('observation',4,13,observation())+part('rollouts',4,396,rollouts())+
       part('mask',4,886,mask())+
-      at(341,13,title(8,28,'C','Candidate Qualification')+
-        name(389,28,'Event-Conditioned Verifier','violet',20)+
-        text(851,28,'× 3 members',16,'muted','end'))+
-      rect(350,61,854,334,12,'violet',.025,.45,'5 5')+rect(345,66,854,335,12,'violet',.02,.5,'5 5')+
-      rect(340,71,854,336,12,'violet',.045,.58,'5 5')+
-      motion(0,wire('M307 143H353','blue')+wire('M296 610H340','gold'))+
+      motion(0,flow(310,149,38,'right',.86)+flow(302,610,38,'right',.86));
+
+    const futures=motion('2 3 4',at(341,13,title(8,28,'C','Candidate Qualification')+
+        name(360,28,'Event-Conditioned Verifier','red',20)+
+        text(851,28,'× 3 members',17,'muted','end'))+path('M345 56H1204','line',1.2))+
+      motion(2,rect(340,72,864,335,9,'teal',.032,.48,'5 5')+
+        wire('M846 155H874','teal')+rect(340,425,520,123,9,'teal',.03,.48,'5 5'))+
       part('vision',348,74,visual())+part('temporal',869,74,temporal())+
-      motion(2,wire('M846 203H874','blue'))+
-      rect(340,427,530,120,9,'mint',.04,.49,'5 5')+
-      part('structured',345,431,structured())+
-      rect(340,558,530,140,9,'gold',.04,.5,'5 5')+
-      part('joint',345,562,actions())+
-      motion(3,wire('M1185 350H1190V417H904V466','violet')+
-        wire('M847 495H878V493H895','mint')+wire('M845 642H872V657H891','gold'))+
-      part('routing',892,427,router())+
-      rect(340,714,318,281,11,'mint',.025,.6,'5 5')+
-      part('contracts',345,718,predicates())+
-      part('heads',684,706,heads())+
-      motion(1,wire('M300 966H342','gold')+wire('M298 796H340','mint'))+
-      motion(4,wire('M863 961H947V480H960','violet'))+
-      part('ensemble',948,429,ensemble())+part('bounds',948,731,bounds(ex.safe))+
-      motion(5,wire('M1207 960H1219V125H1241','red'))+
-      part('logo',1240,9,logo())+part('gate',1236,79,gate(bits))+
-      path('M1242 410H1547','line',1.5)+
-      part('obligations',1236,421,table(rows))+
-      motion(1,wire('M1547 604H1556V163H1544','mint'))+
-      motion(6,wire('M1243 391H1229V632H1395V652','red'))+
-      part('decision',1236,650,decision(outcome),.99)+
-      motion(6,wire('M1546 '+[763,884,995][outcome]+'H1556V1060H160Q12 1060 12 1010V996','red')+
-        rect(542,1044,530,31,0,'bg',1,0)+text(807,1066,'Execute the joint command   →   Observe   →   Replan',17,'red','middle',650));
-    return [1566,1080,plate];
+      part('structured',345,431,structured());
+
+    const contract=motion(1,rect(340,714,318,286,9,'brick',.035,.54,'5 5')+
+      flow(303,962,37,'right',.85))+
+      part('contracts',345,719,predicates());
+
+    const fusion=motion(3,rect(340,564,520,140,9,'brick',.035,.54,'5 5')+
+        text(874,472,'fᵥ',18,'teal')+wire('M883 467H895','teal')+
+        wire('M847 493H895','teal')+wire('M845 642H888','red'))+
+      part('joint',345,562,actions())+part('routing',892,427,router())+
+      part('heads',684,706,heads());
+
+    const evidence=motion(4,path('M965 425V1000','line',1.2))+
+      part('ensemble',972,427,ensemble(),.95)+part('bounds',972,718,bounds(ex.safe),.95);
+
+    const selection=part('obligations',1236,17,table(rows))+
+      motion(1,flow(1394,228,33))+
+      part('gate',1236,274,gate(bits))+
+      motion(5,flow(1394,607,32))+
+      part('decision',1236,649,decision(outcome),.99)+
+      motion(6,path('M15 1056H492M1074 1056H1550','line',1.2)+
+        text(641,1063,'Execute the joint command',19,'red','middle',650)+
+        wire('M780 1056H817','red',true,.35)+text(878,1063,'Observe',19,'red','middle',650)+
+        wire('M936 1056H973','red',true,.85)+text(1024,1063,'Replan',19,'red','middle',650));
+    return [1566,1080,pool+futures+contract+fusion+evidence+selection];
   }
 
   const stageBar=controls.querySelector('.cw-stages');
@@ -419,7 +425,7 @@
       <title id="cw-title">CoWAM: Coordination contracts for multi-robot manipulation</title>
       <desc id="cw-desc">Paired action forecasts share an ordered pool. Active predicates and ensemble evidence determine whether an alternative can replace the nominal action. The three paths illustrate override, preservation and fallback.</desc>
       ${defs()}${art}</svg>`;
-    // Normalized path lengths synchronize timing. Keep packets small even on the feedback loop.
+    // Keep pulses short even on the longer connections.
     for (const p of view.querySelectorAll('.cw-packet')) {
       const length=p.getTotalLength();
       p.style.strokeDasharray=Math.min(18,1200/length)+' 112';
@@ -453,7 +459,10 @@
   function phase(rebuild=false) {
     if (rebuild||compact.matches) render();
     if (compact.matches && state.zoom) view.scrollTo(0,0);
-    for(const el of beatGroups) el.classList.toggle('cw-live',Number(el.dataset.beat)===state.phase);
+    for(const el of beatGroups) {
+      const active=el.dataset.beat.split(' ').includes(String(state.phase));
+      el.classList.toggle('cw-live',active);
+    }
     buttons.forEach((b,i)=>{
       b.setAttribute('aria-pressed',String(i===state.phase));
       if(i!==state.phase)b.style.removeProperty('--portion');
@@ -519,8 +528,8 @@
     figure.classList.toggle('cw-zoomed',enable);
     icon('zoom',enable?'zoom-out':'zoom-in',enable?'Fit diagram':'Enlarge diagram');
     if(enable&&!compact.matches) {
-      const x=[.09,.32,.50,.45,.72,.96,.96][state.phase];
-      const y=[.45,.81,.14,.63,.75,.20,.83][state.phase];
+      const x=[.09,.32,.50,.47,.72,.96,.96][state.phase];
+      const y=[.45,.81,.20,.66,.65,.40,.83][state.phase];
       view.scrollTo(x*view.scrollWidth-view.clientWidth/2,y*view.scrollHeight-view.clientHeight/2);
     } else view.scrollTo(0,0);
   }
