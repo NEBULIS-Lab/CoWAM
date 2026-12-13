@@ -21,8 +21,8 @@
   } catch { /* Storage may be disabled. */ }
 </script>
 <link rel="icon" href="static/images/cowam-logo-dark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="static/css/style.css?v=4">
-<link rel="stylesheet" href="static/css/framework.css">
+<link rel="stylesheet" href="static/css/style.css?v=5">
+<link rel="stylesheet" href="static/css/framework.css?v=5">
 <script defer src="static/web-pet/mascot.js"></script>
 <noscript><style>[data-reveal]{opacity:1;transform:none}img[data-src]{display:none}</style></noscript>
 </head>
@@ -117,7 +117,7 @@
       <div class="stat"><b>73.8<small>%</small></b><span>2-Arm PiPER</span><em>640 trials · 5.0% VR vs. 15.0%</em></div>
       <div class="stat"><b>61.0<small>%</small></b><span>4-Arm PiPER</span><em>400 trials · +11.0 pp vs. Selective</em></div>
       <div class="stat"><b>72.7<small>%</small></b><span>robosuite (#1)</span><em>vs. 4 recent methods · 22.0% ovr.</em></div>
-      <div class="stat"><b>3.28<small>ms</small></b><span>CPU gate latency</span><em>88 ms full RGB-D GPU · O(K·|E|)</em></div>
+      <div class="stat"><b>3.28<small>ms</small></b><span>CPU selector latency</span><em>robosuite · 88 ms RGB-D selector on GPU</em></div>
     </div>
   </div>
 </section>
@@ -126,7 +126,7 @@
 <section id="abstract" class="section">
   <div class="wrap">
     <h2 data-reveal>Abstract</h2>
-    <p class="abstract" data-reveal>World Action Models (WAMs) augment robot policies with action-conditioned predicted futures, but a plausible future alone does not justify changing the joint action that a multi-arm policy would execute. We present <b>CoWAM</b>, a selective intervention layer that expresses synchronization, role compatibility, and collision convergence as <em>coordination contracts</em>. Each contract combines typed admissibility checks with event-conditioned verification and calibrated intervention gates. CoWAM preserves the nominal action unless an alternative satisfies every active obligation and provides a clear, low-risk improvement; when the nominal action is also inadmissible, it invokes a predefined abstention fallback. All selectors share identical candidate pools and commit before outcome labeling, separating selection from proposal quality. Across eight simulated bimanual tasks, CoWAM improves coordination-valid selection by 16.7 percentage points over contracts alone and raises closed-loop success by 9.6 points over the strongest selective baseline, with harmful interventions below 1%. It also attains the highest closed-loop success against four recent verification and guidance methods, outperforms Selective Control by 11.9 and 11.0 points on dual- and four-arm physical tasks (1,040 trials), and reduces non-beneficial overrides under delay in three- and four-arm simulation. These results establish coordination contracts as an effective interface for conservative policy intervention with predicted futures.</p>
+    <p class="abstract" data-reveal>World Action Models (WAMs) augment robot policies with action-conditioned predicted futures, but a plausible future alone does not justify changing the joint action that a multi-arm policy would execute. We present <b>CoWAM</b>, a selective intervention layer that expresses synchronization, role compatibility, and collision convergence as <em>coordination contracts</em>. Each contract combines typed admissibility checks with event-conditioned verification and calibrated intervention gates. CoWAM preserves the nominal action unless an alternative satisfies every active obligation and provides a clear, low-risk improvement; when the nominal action is also inadmissible, it invokes a predefined abstention fallback. In fixed-pool audits, selectors choose from identical candidates before outcomes are revealed. Closed-loop comparisons pair episodes by task and initial seed. Across eight simulated bimanual tasks, CoWAM improves coordination-valid selection by 16.7 percentage points over contracts alone and raises closed-loop success by 9.6 points over the strongest selective baseline, with harmful interventions below 1%. It also attains the highest closed-loop success against four recent verification and guidance methods, outperforms Selective Control by 11.9 and 11.0 points on dual- and four-arm physical tasks (1,040 trials), and reduces non-beneficial overrides under delay in three- and four-arm simulation. These results establish coordination contracts as an effective interface for conservative policy intervention with predicted futures.</p>
   </div>
 </section>
 
@@ -180,7 +180,7 @@
     <div class="head" data-reveal>
       <h2><span class="section-number">02 ·</span> Coordination Audit &amp; Natural Closed-Loop</h2>
       <p class="section-subtitle">Higher success across all eight RoboTwin tasks.</p>
-      <p class="lead">Every selector shares identical frozen candidate pools and commits strictly before outcome access. Across 150 event-stress opportunities and 240 paired natural RoboTwin 2.0 episodes, CoWAM wins on every single task while cutting inter-arm collision by 66.7%, role conflict by 75.0%, and asynchronous release by 71.4%.</p>
+      <p class="lead">In the intervention audit, every selector chooses from the same frozen candidate pool before outcomes are revealed. Across 150 event-stress opportunities and 240 paired natural RoboTwin 2.0 episodes, CoWAM wins on every single task while cutting inter-arm collision by 66.7%, role conflict by 75.0%, and asynchronous release by 71.4%.</p>
     </div>
 
     <div class="grid2">
@@ -246,7 +246,7 @@
     </div>
 
     <div class="card mt" data-reveal>
-      <div class="card-h"><h3>Physical dual- and four-arm PiPER execution (Table 3)</h3><span class="muted">1,040 full episodes · shared frozen π<sub>0.5</sub> + action-conditioned UniWAM pool</span></div>
+      <div class="card-h"><h3>Physical dual- and four-arm PiPER execution (Table 3)</h3><span class="muted">1,040 full episodes · frozen π<sub>0.5</sub> + action-conditioned UniWAM · K = 8</span></div>
       <div class="table-wrap" id="tblPhysical"></div>
     </div>
 
@@ -269,7 +269,7 @@
     <div class="head" data-reveal>
       <h2><span class="section-number">04 ·</span> Recent Baselines &amp; Multi-Arm Scaling</h2>
       <p class="section-subtitle">From bimanual control to four-arm teams.</p>
-      <p class="lead">On multimodal dual-arm robosuite tasks (150 paired episodes/method), CoWAM ranks first overall at <b>72.7%</b> while cutting both harmful episodes and override rate fourfold relative to PPGuide. On three- and four-arm RoboFactory with action delay, a 23 s CPU state adapter cuts non-beneficial overrides from 66 to 37 (−43.9%).</p>
+      <p class="lead">On multimodal dual-arm robosuite tasks (150 paired episodes/method), CoWAM ranks first overall at <b>72.7%</b> while cutting both harmful episodes and override rate fourfold relative to PPGuide. On three- and four-arm RoboFactory with action delay, CoWAM’s structured-state controller reduces non-beneficial overrides from 66 to 37 (−43.9%).</p>
     </div>
 
     <div class="grid2">
@@ -306,7 +306,7 @@
     <div class="head" data-reveal>
       <h2><span class="section-number">05 ·</span> Ablations &amp; Sensitivity</h2>
       <p class="section-subtitle">What keeps false interventions low?</p>
-      <p class="lead">Shuffling predicted futures across candidates drops AUPRC from <b>0.92</b> to <b>0.63</b>, while removing uncertainty bounds or baseline preservation triggers sharp spikes in false interventions (2.8% → 14.4% and 28.9%). Scaling all frozen thresholds jointly from 0.75× to 1.25× stays smoothly above every baseline.</p>
+      <p class="lead">Shuffling predicted futures across candidates drops AUPRC from <b>0.92</b> to <b>0.63</b>, while removing uncertainty bounds or baseline preservation triggers sharp spikes in false interventions (2.8% → 14.4% and 28.9%). Across the 0.75× to 1.25× sweep of risk, utility, and intervention thresholds, valid selection remains above every deployable baseline.</p>
     </div>
 
     <div class="card explorer" id="thrExplorer" data-reveal>
@@ -432,8 +432,8 @@
 </div>
 
 <script src="static/js/config.js"></script>
-<script src="static/js/data.js"></script>
-<script src="static/js/main.js?v=4"></script>
-<script src="static/js/framework.js"></script>
+<script src="static/js/data.js?v=5"></script>
+<script src="static/js/main.js?v=5"></script>
+<script src="static/js/framework.js?v=5"></script>
 </body>
 </html>

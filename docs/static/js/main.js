@@ -685,6 +685,35 @@
 
   /* ─────────── click-to-zoom lightbox ─────────── */
   const lb = $('#lightbox'), lbImg = $('#lightboxImg'), lbCap = $('#lightboxCap'), lbClose = $('#lightboxClose');
+  // Each paper plate is one image. Clip only its photos, keeping the camera
+  // headings and row labels. The same normalized clip scales with the lightbox.
+  const plates = {
+    fig_real_four_arm: [1800,915, [[4,440],[454,892],[906,1342],[1357,1794]], [[5,441],[470,906]]],
+    fig_lift_pot: [1800,357, [[172,371],[376,574],[580,778],[783,982],[987,1185],[1191,1389],[1394,1593],[1598,1796]], [[33,183],[197,346]]],
+    fig_main_cases: [1400,604, [[212,601],[609,997],[1005,1393]], [[52,344],[352,597]]],
+    fig_robosuite_cases: [1400,808, [[212,601],[609,997],[1005,1393]], [[52,296],[304,549],[557,801]]],
+    fig_three_arm_case: [1400,709, [[6,463],[472,928],[937,1393]], [[6,350],[358,702]]],
+    fig_task_structures: [1200,740, [[5,300],[303,598],[602,897],[900,1195]], [[46,268],[279,502],[513,735]]]
+  };
+  const masks = svgEl('svg',{width:0,height:0,'aria-hidden':true},document.body);
+  masks.style.position = 'absolute';
+  const defs = svgEl('defs',{},masks);
+  function roundFrames(img) {
+    const id = img.src.split('/').pop().split('.')[0];
+    if (!plates[id]) return;
+    const [width,height,cols,rows] = plates[id];
+    img.width = width;
+    img.height = height;
+    const clip = svgEl('clipPath',{id:'clip-'+id,clipPathUnits:'objectBoundingBox'},defs);
+    if (cols[0][0]>10) svgEl('rect',{width:(cols[0][0]-3)/width,height:1},clip);
+    if (rows[0][0]>10) svgEl('rect',{width:1,height:(rows[0][0]-2)/height},clip);
+    for (const [x,right] of cols) for (const [y,bottom] of rows) {
+      const r = Math.min(18,(bottom-y)*.077);
+      svgEl('rect',{x:x/width,y:y/height,width:(right-x)/width,height:(bottom-y)/height,
+        rx:r/width,ry:r/height},clip);
+    }
+    img.style.clipPath = 'url(#clip-'+id+')';
+  }
   let lastStage;
   function closeLb() {
     if (!lb.classList.contains('is-open')) return;
@@ -694,6 +723,7 @@
   }
   $$('.fig-stage[data-zoom]').forEach(stage => {
     const img = stage.querySelector('img');
+    roundFrames(img);
     // Native lazy loading can fetch the full overview while the hero is still visible.
     if (img.dataset.src) {
       onView(stage.closest('section'), () => { img.src = img.dataset.src; }, 0);
@@ -711,7 +741,7 @@
       lastStage = stage;
       $('#fullFigure').href = lbImg.src = img.dataset.src || img.src;
       lbImg.alt = img.alt;
-      lbImg.classList.toggle('is-dark', stage.classList.contains('dark'));
+      lbImg.style.clipPath = img.style.clipPath;
       lbCap.textContent = stage.dataset.caption || img.alt;
       lb.classList.add('is-open');
       coco.inert = true;

@@ -92,7 +92,7 @@ window.COWAM_DATA = {
       ['Selective Control', '23/50 (46%)', '12/50 (24%)', '27/50 (54%)', '11/50 (22%)', 50.00, 23.00],
       ['CoWAM (Ours)', '28/50 (56%)', '7/50 (14%)', '33/50 (66%)', '6/50 (12%)', 61.00, 13.00, 'ours']
     ],
-    note: 'All four selectors share identical frozen fine-tuned π₀.₅ joint-action proposals (K = 8) and action-conditioned UniWAM predicted futures. Success (SR) and coordination violation (VR) are counted separately per episode.'
+    note: 'All four selectors use the same frozen π₀.₅ proposer and action-conditioned UniWAM. Each decision pairs eight joint actions with forecasts from the current observation. Success (SR) and coordination violation (VR) are counted separately per episode.'
   },
 
   // Table 7: Closed-loop comparison with recent methods on robosuite (150 paired episodes/method)
