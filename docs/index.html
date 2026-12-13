@@ -21,8 +21,7 @@
   } catch { /* Storage may be disabled. */ }
 </script>
 <link rel="icon" href="static/images/cowam-logo-dark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="static/css/style.css?v=5">
-<link rel="stylesheet" href="static/css/method.css?v=1">
+<link rel="stylesheet" href="static/css/style.css?v=4">
 <script defer src="static/web-pet/mascot.js"></script>
 <noscript><style>[data-reveal]{opacity:1;transform:none}img[data-src]{display:none}</style></noscript>
 </head>
@@ -135,17 +134,41 @@
   <div class="wrap">
     <div class="head" data-reveal>
       <h2><span class="section-number">01 ·</span> Method</h2>
-      <p class="section-subtitle">When should a robot team change its plan?</p>
-      <p class="lead">A faster lift is not always a better one. CoWAM checks whether the arms can act together before deciding if an alternative is worth switching to.</p>
+      <p class="section-subtitle">Verify joint actions before intervening.</p>
+      <p class="lead">Both the multi-arm policy proposer and the World Action Model stay frozen. CoWAM sits at execution time as a typed verification and selective-override layer so high-progress candidates cannot mask a coordination breach.</p>
     </div>
 
-    <div class="cw" id="decision" aria-label="CoWAM decision walkthrough" role="region">
-      <a class="cw-paper" href="static/images/fig_method_overview.png" data-caption="Figure 2. CoWAM overview and method framework.">Paper figure</a>
-      <noscript>
-        <img loading="lazy" width="3528" height="2176" style="height:auto" src="static/images/fig_method_overview.png" alt="Ordered action and forecast pairs feed coordination contracts and a verifier. Both inform the intervention gate.">
-        <p>CoWAM replaces a joint action only if a qualifying alternative exists. Otherwise it keeps a valid nominal action or invokes the task fallback.</p>
-      </noscript>
+    <div class="pipeline" data-reveal aria-label="CoWAM inference pipeline">
+      <div class="pnode"><span class="pl">Propose</span><div class="ptiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>World-Action Pool</b><em>K = 8 joint chunks (1 nominal + 7 alts)</em></div>
+      <div class="parrow" aria-hidden="true"></div>
+      <div class="pnode expert"><b>Coordination Contracts</b><em>Sync · Role · Collision admissibility</em></div>
+      <div class="parrow" aria-hidden="true"></div>
+      <div class="pnode"><span class="pl">Verify</span><div class="ptiles fut"><i></i><i></i><i></i><i></i></div><b>Event Evidence</b><em>3-member verifier ensemble on futures</em></div>
+      <div class="parrow" aria-hidden="true"></div>
+      <div class="pnode expert"><b>All-Must-Pass Gate</b><em>calibrated risk cap, utility &amp; margin</em></div>
+      <div class="parrow" aria-hidden="true"></div>
+      <div class="pnode"><span class="pl">Execute</span><svg class="pcurve" viewBox="0 0 160 44" aria-hidden="true"><polyline points="4,34 24,29 44,21 64,14 84,11 104,13 124,18 144,24 156,28"/><g><circle cx="4" cy="34" r="3"/><circle cx="44" cy="21" r="3"/><circle cx="84" cy="11" r="3"/><circle cx="124" cy="18" r="3"/><circle cx="156" cy="28" r="3"/></g></svg><b>Selective Action</b><em>preserve · override · safe fallback</em></div>
     </div>
+    <p class="fine pipe-note" data-reveal>Instantiating a new task binds only four lightweight fields—phase boundaries (m<sub>t,e</sub>), arm/object roles, typed predicates (c<sub>i,e</sub>), and an abstention fallback—leaving the conjunctive gate unchanged while scaling linearly as O(K × |E<sub>active</sub>|).</p>
+
+    <div class="steps">
+      <article class="step" data-reveal><span class="n">1</span><h3>World-Action Candidate Pool</h3><p>A frozen multi-arm proposer samples K candidate joint action chunks—one designated nominal chunk and K−1 alternatives—paired with action-conditioned future rollouts from a frozen WAM under identical initial observations.</p></article>
+      <article class="step" data-reveal><span class="n">2</span><h3>Typed Coordination Contracts</h3><p>Three orthogonal event families—<b>Synchronization</b> (temporal), <b>Role compatibility</b> (assignment), and <b>Collision convergence</b> (spatial)—compute deterministic admissibility so productive-looking motions cannot bypass an active veto.</p></article>
+      <article class="step" data-reveal><span class="n">3</span><h3>Event-Conditioned Evidence</h3><p>Three independently seeded verifiers (60/20/20 task-seed-disjoint split) predict satisfaction, risk, task utility, intervention opportunity, and confidence per active event, forming validation-frozen risk upper bounds and utility lower bounds.</p></article>
+      <article class="step" data-reveal><span class="n">4</span><h3>Conservative Selective Gate</h3><p>CoWAM preserves a contract-valid nominal action unless an alternative clears every active obligation, risk cap, utility-retention bound, confidence floor, and minimum improvement margin—invoking the fallback if the nominal itself is inadmissible.</p></article>
+    </div>
+
+    <figure class="fig-card mt" data-reveal>
+      <div class="fig-stage light" data-zoom data-caption="CoWAM overview and method framework: frozen multi-arm proposer and WAM produce a shared world-action candidate pool evaluated by typed coordination contracts, event-conditioned ensemble verification, and an all-must-pass selective intervention gate.">
+        <img data-src="static/images/fig_method_overview.png" width="3528" height="2176" alt="CoWAM architecture: shared candidates, coordination contracts, event-conditioned verifier ensemble and selective intervention gate">
+        <noscript><img src="static/images/fig_method_overview.png" alt="CoWAM overview and method framework"></noscript>
+        <span class="zoom-hint">Click to zoom</span>
+      </div>
+      <figcaption>
+        <span><b>Figure 2 · CoWAM overview and method framework.</b> Predicted joint futures are checked against active coordination contracts before any candidate can override the nominal multi-arm policy chunk.</span>
+        <span class="src arch">Method · Overview</span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
@@ -195,8 +218,16 @@
       <p class="lead">Deployed via a staged, frozen modular stack (<b>fine-tuned π<sub>0.5</sub> + action-conditioned UniWAM + CoWAM</b>) with RealSense D455 RGB-D observations across 14-DoF dual-arm and 28-DoF four-arm workspaces. CoWAM raises pooled success by +11.9 pp on two arms and +11.0 pp on four arms over Selective Control while cutting coordination violations by 10 pp in both regimes.</p>
     </div>
 
-    <div class="cw" id="deployment" role="region" aria-label="Physical control architecture">
-      <p>Each joint action conditions a UniWAM forecast. CoWAM checks the paired actions and futures against geometry and kinematics before synchronized dispatch.</p>
+    <div class="roles" data-reveal>
+      <div class="role-top"><b>Fine-Tuned π<sub>0.5</sub> Joint Proposer</b><span>14-DoF (2-arm) / 28-DoF (4-arm) joint action chunks · Flow Matching Action Expert samples K = 8 candidates (1 nominal + 7 alternatives)</span></div>
+      <div class="role-arrow" aria-hidden="true"></div>
+      <div class="role-row">
+        <div class="role"><b>Qwen3-VL-2B Reasoner</b><span>Physical reasoning over multi-view RGB, joint states, and natural-language instructions.</span></div>
+        <div class="role"><b>Joint Action Adapter</b><span>Trainable conditioning interface encoding arm identity, temporal index, and controls via attention.</span></div>
+        <div class="role"><b>Wan2.2-TI2V-5B Generator</b><span>Rolls out candidate-specific visual futures paired with RGB-D geometry and forward kinematics.</span></div>
+      </div>
+      <div class="role-arrow" aria-hidden="true"></div>
+      <div class="role-bottom"><b>Frozen CoWAM Selective Controller</b><span>Unchanged coordination contracts · 3-member verifier ensemble · all-must-pass gate → synchronized execution across all PiPER arms</span></div>
     </div>
 
     <div class="grid2 mt">
@@ -288,7 +319,6 @@
       </div>
       <p class="fine" id="thrNote"></p>
     </div>
-    <a class="cw-back" href="#decision" hidden>Inspect the gate for one decision &uarr;</a>
 
     <div class="grid2 mt">
       <div class="card" data-reveal><div class="card-h"><h3>Contract &amp; gate ablation (Table 4a)</h3><span class="muted">150 positive · 180 matched negatives</span></div><div class="table-wrap compact" id="tblAblGate"></div></div>
@@ -401,7 +431,6 @@
 
 <script src="static/js/config.js"></script>
 <script src="static/js/data.js"></script>
-<script src="static/js/main.js?v=5"></script>
-<script src="static/js/method.js?v=1"></script>
+<script src="static/js/main.js?v=4"></script>
 </body>
 </html>

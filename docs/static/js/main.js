@@ -692,25 +692,27 @@
     coco.inert = false;
     lastStage.focus({ preventScroll: true });
   }
-  $$('.fig-stage[data-zoom], .cw-paper').forEach(stage => {
+  $$('.fig-stage[data-zoom]').forEach(stage => {
     const img = stage.querySelector('img');
-    const alt = img ? img.alt : stage.dataset.caption;
+    // Native lazy loading can fetch the full overview while the hero is still visible.
+    if (img.dataset.src) {
+      onView(stage.closest('section'), () => { img.src = img.dataset.src; }, 0);
+    }
     stage.tabIndex = 0;
     stage.setAttribute('role', 'button');
-    stage.setAttribute('aria-label', 'Enlarge: ' + alt);
+    stage.setAttribute('aria-label', 'Enlarge: ' + img.alt);
     stage.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         stage.click();
       }
     });
-    stage.addEventListener('click', e => {
-      e.preventDefault();
+    stage.addEventListener('click', () => {
       lastStage = stage;
-      $('#fullFigure').href = lbImg.src = img ? img.src : stage.href;
-      lbImg.alt = alt;
+      $('#fullFigure').href = lbImg.src = img.dataset.src || img.src;
+      lbImg.alt = img.alt;
       lbImg.classList.toggle('is-dark', stage.classList.contains('dark'));
-      lbCap.textContent = stage.dataset.caption || alt;
+      lbCap.textContent = stage.dataset.caption || img.alt;
       lb.classList.add('is-open');
       coco.inert = true;
       lbClose.focus({ preventScroll: true });
