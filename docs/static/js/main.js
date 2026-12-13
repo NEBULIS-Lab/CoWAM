@@ -10,10 +10,10 @@
   const NS = 'http://www.w3.org/2000/svg';
   const svgEl = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  // SVG presentation attributes keep these references live across theme changes.
   const COL = {
-    g: cssVar('--g'), glight: cssVar('--glight'), ours: cssVar('--ours'),
-    sel: cssVar('--sel'), con: cssVar('--con'), rgbd: cssVar('--rgbd'),
-    fc: cssVar('--fc'), oracle: cssVar('--oracle'), bg: cssVar('--bg')
+    glight: 'var(--glight)', ours: 'var(--ours)', sel: 'var(--sel)', con: 'var(--con)',
+    rgbd: 'var(--rgbd)', fc: 'var(--fc)', oracle: 'var(--oracle)', bg: 'var(--bg)'
   };
   const onView = (node, fn, threshold = .25) => {
     if (!node) return;
@@ -25,6 +25,27 @@
     const t0 = performance.now();
     const step = now => { const p = clamp((now - t0) / dur); fn(ease(p)); p < 1 ? requestAnimationFrame(step) : res(); };
     requestAnimationFrame(step);
+  });
+
+  const root = document.documentElement;
+  const themeToggle = $('#themeToggle');
+  function setTheme(theme) {
+    const dark = theme !== 'light';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    themeToggle.setAttribute('aria-checked', String(dark));
+    themeToggle.dataset.hint = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    $('meta[name="theme-color"]').content = cssVar('--bg');
+    window.dispatchEvent(new Event('themechange'));
+  }
+  setTheme(root.dataset.theme);
+  themeToggle.hidden = false;
+  themeToggle.addEventListener('click', () => {
+    setTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
+    try { localStorage.setItem('cowam-theme', root.dataset.theme); }
+    catch { /* The switch still works without persistent storage. */ }
+  });
+  addEventListener('storage', e => {
+    if (e.key === 'cowam-theme') setTheme(e.newValue);
   });
 
   /* ─────────── sticky nav visibility & active section ─────────── */
@@ -76,7 +97,7 @@
     const accents = [], poster = new Image(), clip = document.createElement('video');
     clip.muted = clip.playsInline = clip.loop = true;
     const format = clip.canPlayType('video/mp4; codecs="avc1.64001e"') ? 'mp4' : 'webm';
-    const base = cssVar('--bg');
+    let light, matte;
     let mx = -1, my = -1;
     cv.parentElement.addEventListener('pointermove', e => {
       const rect = cv.getBoundingClientRect();
@@ -104,7 +125,8 @@
       y = (a.top - b.top) * dpr;
       const max = (b.width < 700 ? 18 : 24) * dpr;
       if (!pitch) return;
-      bg.fillStyle = base;
+      light = root.dataset.theme === 'light';
+      bg.fillStyle = cssVar('--bg');
       bg.fillRect(0,0,cv.width,cv.height);
       accents.length = 0;
       const outer = 2 ** Math.floor(Math.log2(max / pitch));
@@ -124,7 +146,9 @@
         const edge = Math.min(1,(top+s)/(.12*cv.height),(cv.height-top)/(.13*cv.height));
         const opacity = (.018 + noise * .045 + hot * (.023 + noise * .073)) * edge;
         const gap = s * (k === 1 ? .16 : .24);
-        bg.fillStyle = noise > .26 ? 'rgba(227,91,61,'+opacity+')' : 'rgba(245,220,210,'+opacity*.42+')';
+        const tint = light ? (noise > .26 ? '198,69,39' : '100,105,120')
+                           : (noise > .26 ? '227,91,61' : '245,220,210');
+        bg.fillStyle = 'rgba('+tint+','+opacity*(noise > .26 ? 1 : .42)+')';
         bg.fillRect(left+gap/2,top+gap/2,s-gap,s-gap);
         // Carry the same moving crest through the fine grid behind the arms.
         const inner = k === 1 ? clamp((1.2 - distance) * 4) : 0;
@@ -147,11 +171,41 @@
       paint();
     }
 
+    // Turn the clip's black backdrop white at native resolution, so darken
+    // compositing keeps the surrounding tiles. No frame readback is needed.
+    function onLight(frame) {
+      if (!matte) {
+        const surface = document.createElement('canvas');
+        surface.width = W;
+        surface.height = H;
+        matte = surface.getContext('2d', { alpha: false });
+      }
+      matte.globalCompositeOperation = 'source-over';
+      matte.drawImage(frame,0,0,W,H);
+      // Luminance mask: discard near-black compression noise, then ramp
+      // from background to foreground over the next 16 intensity levels.
+      matte.fillStyle = '#101010';
+      matte.globalCompositeOperation = 'color';
+      matte.fillRect(0,0,W,H);
+      matte.globalCompositeOperation = 'lighten';
+      matte.fillRect(0,0,W,H);
+      matte.globalCompositeOperation = 'difference';
+      matte.fillRect(0,0,W,H);
+      matte.globalCompositeOperation = 'lighter';
+      for (let i=0;i<4;i++) matte.drawImage(matte.canvas,0,0);
+      matte.globalCompositeOperation = 'difference';
+      matte.fillStyle = '#fff';
+      matte.fillRect(0,0,W,H);
+      matte.globalCompositeOperation = 'lighter';
+      matte.drawImage(frame,0,0,W,H);
+      return matte.canvas;
+    }
+
     function paint() {
       const frame = clip.readyState >= 2 ? clip : poster;
       if (frame === poster && !poster.naturalWidth) return;
       ink.clearRect(0,0,cell.width,cell.height);
-      ink.drawImage(frame,0,0,cell.width,cell.height);
+      ink.drawImage(light ? onLight(frame) : frame,0,0,cell.width,cell.height);
       ink.globalCompositeOperation = 'destination-out';
       ink.fillStyle = pitch < 2 ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.52)';
       ink.beginPath();
@@ -160,7 +214,7 @@
       ink.fill();
       ink.globalCompositeOperation = 'source-over';
       ctx.drawImage(field,0,0);
-      ctx.fillStyle = '#eb6442';
+      ctx.fillStyle = light ? '#cc4d2f' : '#eb6442';
       const travel = time / 740;
       for (const {left,top,side,phase,power,noise} of accents) {
         const wave = .5 + .5*Math.cos(phase-travel);
@@ -172,8 +226,7 @@
         ctx.fillRect(left,top,side,side);
       }
       ctx.globalAlpha = 1;
-      // Black in the clip is transparent to the underlying, continuous tile field.
-      ctx.globalCompositeOperation = 'lighten';
+      ctx.globalCompositeOperation = light ? 'darken' : 'lighten';
       ctx.drawImage(cell,x,y,W*pitch,H*pitch);
       ctx.globalCompositeOperation = 'source-over';
     }
@@ -220,6 +273,7 @@
     clip.addEventListener('loadeddata',ready);
     toggle.addEventListener('click', () => { paused = !paused; sync(); });
     document.addEventListener('visibilitychange',sync);
+    addEventListener('themechange',layout);
     const resize = new ResizeObserver(layout);
     resize.observe(cv); resize.observe(target);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(cv);
@@ -287,7 +341,7 @@
           'text-anchor': n.anchor || 'middle', class: 'val', style: `fill:${s.color}`
         }, g).textContent = n.text || (s.values[n.i].toFixed(1) + '%');
       });
-      const guide = svgEl('line', { x1: 0, x2: 0, y1: T, y2: H - B, stroke: 'rgba(246,234,230,.25)', 'stroke-dasharray': '3 4', opacity: 0 }, svg);
+      const guide = svgEl('line', { x1: 0, x2: 0, y1: T, y2: H - B, stroke: 'var(--guide)', 'stroke-dasharray': '3 4', opacity: 0 }, svg);
       const hit = svgEl('rect', { x: L - 12, y: T, width: W - L - R + 24, height: H - T - B, fill: 'transparent' }, svg);
       const tip = tipFor(host);
       const pick = e => { const r = svg.getBoundingClientRect(); return Math.round(clamp(((e.clientX - r.left) * W / r.width - L) / (W - L - R)) * (labels.length - 1)); };
@@ -317,7 +371,7 @@
       svgEl('text', { x: 0, y: y + 13, class: 'val' }, svg).textContent = group.replace(/-\n/g, '-').replace(/\n/g, ' ');
       series.forEach((s, j) => {
         const v = s.values[i], top = y + 19 + j * 12;
-        svgEl('rect', { x: 0, y: top, width: W - 49, height: 8, rx: 2, fill: 'rgba(246,234,230,.055)' }, svg);
+        svgEl('rect', { x: 0, y: top, width: W - 49, height: 8, rx: 2, fill: 'var(--track)' }, svg);
         const bar = svgEl('rect', { x: 0, y: top, width: 0, height: 8, rx: 2, fill: s.color }, svg);
         bars.push({ bar, width: (W - 49) * v / 100 });
         svgEl('text', { x: W, y: top + 8, 'text-anchor': 'end', style: 'fill:' + s.color + ';font-size:11px' }, svg).textContent = v + '%';
@@ -348,7 +402,7 @@
         const cx = L + gw * (gi + .5);
         const label = wrapNames ? String(gname).replace(' (', '\n(').replace(/^(Sync|Aligned)/, '$1\n') : gname;
         const lines = label.split('\n');
-        const gt = svgEl('text', { x: cx, y: H - B + 18, 'text-anchor': 'middle', style: `fill:#ebe0dc;font-size:${W < 460 ? 10.5 : 11.5}px` }, svg);
+        const gt = svgEl('text', { x: cx, y: H - B + 18, 'text-anchor': 'middle', style: `fill:var(--intro);font-size:${W < 460 ? 10.5 : 11.5}px` }, svg);
         lines.forEach((ln, li) => {
           const ts = svgEl('tspan', { x: cx, dy: li === 0 ? 0 : 13 }, gt);
           ts.textContent = ln;
@@ -390,8 +444,8 @@
         const yy = T + i * rowH, by = stacked ? yy + 20 : yy + 7;
         const lbl = svgEl('text', stacked ? { x: 0, y: yy + 13 } : { x: L - 10, y: yy + 21, 'text-anchor': 'end' }, svg);
         lbl.textContent = row.task;
-        lbl.setAttribute('style', 'fill:#e9deda;font:500 12.5px var(--sans)');
-        svgEl('rect', { x: L, y: by, width: W - L - R, height: 20, rx: 4, fill: 'rgba(246,234,230,.05)' }, svg);
+        lbl.setAttribute('style', 'fill:var(--intro);font:500 12.5px var(--sans)');
+        svgEl('rect', { x: L, y: by, width: W - L - R, height: 20, rx: 4, fill: 'var(--track)' }, svg);
         // Oracle ceiling marker
         const ox = x(row.oracle);
         svgEl('line', { x1: ox, x2: ox, y1: by - 2, y2: by + 22, stroke: COL.oracle, 'stroke-width': 2, 'stroke-dasharray': '3 2' }, svg);
