@@ -425,11 +425,12 @@
       const y = i * row;
       svgEl('text', { x: 0, y: y + 13, class: 'val' }, svg).textContent = group.replace(/-\n/g, '-').replace(/\n/g, ' ');
       series.forEach((s, j) => {
+        const color = s.colors?.[i] || s.color;
         const v = s.values[i], top = y + 17 + j * 15;
         svgEl('rect', { x: 0, y: top, width: W - 49, height: 8, rx: 2, fill: 'var(--track)' }, svg);
-        const bar = svgEl('rect', { x: 0, y: top, width: 0, height: 8, rx: 2, fill: s.color }, svg);
+        const bar = svgEl('rect', { x: 0, y: top, width: 0, height: 8, rx: 2, fill: color }, svg);
         bars.push({ bar, width: (W - 49) * v / 100 });
-        svgEl('text', { x: W, y: top + 8, 'text-anchor': 'end', style: 'fill:' + s.color }, svg).textContent = v.toFixed(1) + '%';
+        svgEl('text', { x: W, y: top + 8, 'text-anchor': 'end', style: 'fill:' + color }, svg).textContent = v.toFixed(1) + '%';
       });
       const hit = svgEl('rect', { x: 0, y, width: W, height: 46, fill: 'transparent' }, svg);
       hit.addEventListener('pointermove', () => placeTip(tip, host, svg, W / 2, y, tipFmt(null, null, i)));
@@ -438,9 +439,9 @@
     return p => bars.forEach(({ bar, width }) => bar.setAttribute('width', width * p));
   }
 
-  // When 24 vertical labels no longer fit, keep every percentage visible.
+  // Show all 28 scores on the same 0–100 scale, including sub-percent values.
   function successMatrix(host, W, groups, series, tipFmt) {
-    const H = plotFrame(W).H, top = 40, left = W < 330 ? 74 : 92;
+    const H = plotFrame(W).H, top = 40, left = W < 330 ? 80 : 99;
     const dx = (W - left) / groups.length, dy = (H - top) / series.length;
     const svg = svgEl('svg', { viewBox:'0 0 '+W+' '+H, role:'img',
       'aria-label':'robosuite success rate (%) by task and method' }, host);
@@ -450,16 +451,16 @@
       const lines = task.replace(/^(Sync|Aligned)/,'$1 ').split(' ');
       lines.forEach((line,j) => {
         svgEl('text',{ x:left+(i+.5)*dx, y:26-14*(lines.length-1-j),
-          'text-anchor':'middle', style:'font-size:11.5px' },svg).textContent = line;
+          'text-anchor':'middle', style: W < 330 ? 'font-size:10px' : 'font-size:11.5px' },svg).textContent = line;
       });
     });
     series.forEach((s,j) => {
       const y = top + j * dy;
       svgEl('line',{ x1:0, x2:W, y1:y, y2:y, stroke:'var(--line)' },svg);
-      svgEl('text',{ x:0, y:y+dy/2+3, style:'fill:'+s.color, class:'val' },svg).textContent = s.name.replace(' (Ours)','');
+      svgEl('text',{ x:0, y:y+dy/2+3, style:'fill:'+s.color+';font-size:'+(W < 330 ? 10.5 : 12)+'px', class:'val' },svg).textContent = s.name.replace(' (Ours)','');
       s.values.forEach((v,i) => {
         const x = left + i*dx;
-        svgEl('text',{ x:x+dx/2, y:y+dy/2, 'text-anchor':'middle', class:'val' },svg).textContent = v;
+        svgEl('text',{ x:x+dx/2, y:y+dy/2, 'text-anchor':'middle', class:'val', style:s.key === 'ours' ? 'fill:var(--ours)' : '' },svg).textContent = v.toFixed(1);
         const track = { x:x+5, y:y+dy/2+7, height:4, rx:2 };
         svgEl('rect',{ ...track, width:dx-10, fill:'var(--track)' },svg);
         const bar = svgEl('rect',{ ...track, width:0, fill:s.color },svg);
@@ -475,18 +476,15 @@
   function barChart(host, { groups, series, max = 100, ticks = [0, 25, 50, 75, 100], unit = '%', labelFmt, tipFmt }) {
     mount(host, (host, W) => {
       if (host.id === 'chartEvent' && W < 535) return eventRows(host, W, groups, series, tipFmt);
-      if (host.id === 'chartRobosuite' && W < 515) return successMatrix(host, W, groups, series, tipFmt);
+      if (host.id === 'chartRobosuite') return successMatrix(host, W, groups, series, tipFmt);
       const wrapNames = W < 385;
       const { H, L, R, T, B } = plotFrame(W);
       const title = host.parentNode.querySelector('h3').textContent;
       const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label':title }, host);
       const y = v => T + (1 - v / max) * (H - T - B);
-      // The overall group has decimal labels. Space its bars farther apart,
-      // keeping the bar width and the vertical scale identical in all groups.
-      const overall = host.id === 'chartRobosuite';
-      const gw = (W - L - R - (overall ? 52 : 0)) / groups.length;
-      const gap = overall ? 2 : 4;
-      const bw = Math.min(36, (gw * (overall ? .9 : .84) - gap * (series.length - 1)) / series.length);
+      const gw = (W - L - R) / groups.length;
+      const gap = 4;
+      const bw = Math.min(36, (gw * .84 - gap * (series.length - 1)) / series.length);
       const grid = svgEl('g', { class: 'grid' }, svg);
       ticks.forEach(v => {
         svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
@@ -494,9 +492,8 @@
       });
       const bars = [], tip = tipFor(host);
       groups.forEach((gname, gi) => {
-        const last = overall && gi === groups.length - 1;
-        const cx = L + gw * (gi + .5) + (last ? 26 : 0);
-        const pitch = last ? Math.max(24,bw+gap) : bw+gap;
+        const cx = L + gw * (gi + .5);
+        const pitch = bw + gap;
         const label = wrapNames ? String(gname).replace(' (', '\n(').replace(/^(Sync|Aligned)/, '$1\n') : gname;
         const lines = label.split('\n');
         const gt = svgEl('text', { x: cx, y: H - B + 21, 'text-anchor': 'middle', style: 'fill:var(--intro)' }, svg);
@@ -505,13 +502,14 @@
           ts.textContent = ln;
         });
         series.forEach((s, si) => {
+          const color = s.colors?.[gi] || s.color;
           const v = s.values[gi], bx = cx + (si-(series.length-1)/2) * pitch - bw/2;
-          const r = svgEl('rect', { x: bx, y: y(0), width: bw, height: 0, rx: 3, fill: s.color }, svg);
+          const r = svgEl('rect', { x: bx, y: y(0), width: bw, height: 0, rx: 3, fill: color }, svg);
           const value = labelFmt ? labelFmt(v, W) : v.toFixed(1);
           const compact = pitch < 27;
           const lab = svgEl('text', {
             x: bx + bw / 2, y: y(v) - 6, 'text-anchor': 'middle', class: 'val',
-            style: `fill:${s.color};opacity:0;font-size:${compact ? 10.5 : 12}px`
+            style: `fill:${color};opacity:0;font-size:${compact ? 10.5 : 12}px`
           }, svg);
           lab.textContent = value;
           const hit = svgEl('rect', { x: bx + (bw-pitch)/2, y: T, width: pitch, height: H - T - B, fill: 'transparent' }, svg);
@@ -600,14 +598,15 @@
 
   /* ─────────── Section 02: Event audit & Natural closed-loop ─────────── */
   const E = D.eventChart;
+  const validityColors = E.methods.map(name => name === 'CoWAM' ? COL.ours : COL.sel);
   barChart($('#chartEvent'), {
     groups: E.methods, max: 100, ticks: [0, 25, 50, 75, 100],
     series: [
-      { name: 'Valid selection ↑', color: COL.ours, values: E.valid },
+      { name: 'Valid selection ↑', colors: validityColors, values: E.valid },
       { name: 'False intervention ↓', color: COL.fc, values: E.falseRate }
     ],
     tipFmt: (v, s, gi) => `<b>${E.methods[gi].replace(/\n/g, ' ')}</b>` +
-      `<div><i style="background:${COL.ours}"></i>Valid: <strong>${E.validCount[gi]} (${E.valid[gi].toFixed(1)}%)</strong></div>` +
+      `<div><i style="background:${validityColors[gi]}"></i>Valid: <strong>${E.validCount[gi]} (${E.valid[gi].toFixed(1)}%)</strong></div>` +
       `<div><i style="background:${COL.fc}"></i>False: <strong>${E.falseCount[gi]} (${E.falseRate[gi].toFixed(1)}%)</strong></div>` +
       `<div><i style="background:${COL.sel}"></i>Harm: <strong>${E.harmCount[gi]} (${E.harmRate[gi].toFixed(1)}%)</strong></div>`
   });
@@ -649,12 +648,15 @@
     series: [
       { name: 'CoWAM rescue ↑', color: COL.ours, values: SC.cowamRescue },
       { name: 'Future-Consensus false ↓', color: COL.sel, values: SC.fcFalse, dash: true },
-      { name: 'CoWAM false ↓', color: COL.con, values: SC.cowamFalse, dash: true }
+      { name: 'CoWAM false ↓', color: COL.ours, values: SC.cowamFalse, dash: true }
     ],
     tipTitle: i => `${SC.k[i]} (${SC.opp[i]} oracle-confirmed opportunities)`
   });
   table($('#tblRobosuite'), D.robosuiteTable);
+  table($('#tblControls'), D.controls);
+  table($('#tblNested'), D.nestedPools);
   table($('#tblRoboFactory'), D.robofactoryTable);
+  table($('#tblFactoryScores'), D.factoryScores);
   table($('#tblProposer'), D.proposerTable);
 
   /* ─────────── Section 05: Interactive Gate-Threshold Explorer & Ablations ─────────── */
@@ -776,78 +778,5 @@
       tabs.forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
       panes.forEach(p => p.classList.toggle('is-on', p.dataset.pane === b.dataset.tab));
     }));
-  });
-
-  /* ─────────── click-to-zoom lightbox ─────────── */
-  const lb = $('#lightbox'), lbImg = $('#lightboxImg'), lbCap = $('#lightboxCap'), lbClose = $('#lightboxClose');
-  // Each paper plate is one image. Clip only its photos, keeping the camera
-  // headings and row labels. The same normalized clip scales with the lightbox.
-  const plates = {
-    fig_lift_pot: [1800,357, [[172,371],[376,574],[580,778],[783,982],[987,1185],[1191,1389],[1394,1593],[1598,1796]], [[33,183],[197,346]]],
-    fig_main_cases: [1400,604, [[212,601],[609,997],[1005,1393]], [[52,344],[352,597]]],
-    fig_robosuite_cases: [1400,808, [[212,601],[609,997],[1005,1393]], [[52,296],[304,549],[557,801]]],
-    fig_three_arm_case: [1400,709, [[6,463],[472,928],[937,1393]], [[6,350],[358,702]]],
-    fig_task_structures: [1200,740, [[5,300],[303,598],[602,897],[900,1195]], [[46,268],[279,502],[513,735]]]
-  };
-  const masks = svgEl('svg',{width:0,height:0,'aria-hidden':true},document.body);
-  masks.style.position = 'absolute';
-  const defs = svgEl('defs',{},masks);
-  function roundFrames(img) {
-    const id = img.src.split('/').pop().split('.')[0];
-    if (!plates[id]) return;
-    const [width,height,cols,rows] = plates[id];
-    img.width = width;
-    img.height = height;
-    const clip = svgEl('clipPath',{id:'clip-'+id,clipPathUnits:'objectBoundingBox'},defs);
-    if (cols[0][0]>10) svgEl('rect',{width:(cols[0][0]-3)/width,height:1},clip);
-    if (rows[0][0]>10) svgEl('rect',{width:1,height:(rows[0][0]-2)/height},clip);
-    for (const [x,right] of cols) for (const [y,bottom] of rows) {
-      const r = Math.min(18,(bottom-y)*.077);
-      svgEl('rect',{x:x/width,y:y/height,width:(right-x)/width,height:(bottom-y)/height,
-        rx:r/width,ry:r/height},clip);
-    }
-    img.style.clipPath = 'url(#clip-'+id+')';
-  }
-  let lastStage;
-  function closeLb() {
-    if (!lb.classList.contains('is-open')) return;
-    lb.classList.remove('is-open');
-    coco.inert = false;
-    lastStage.focus({ preventScroll: true });
-  }
-  $$('.fig-stage[data-zoom]').forEach(stage => {
-    const img = stage.querySelector('img');
-    roundFrames(img);
-    // Native lazy loading can fetch the full overview while the hero is still visible.
-    if (img.dataset.src) {
-      onView(stage.closest('section'), () => { img.src = img.dataset.src; }, 0);
-    }
-    stage.tabIndex = 0;
-    stage.setAttribute('role', 'button');
-    stage.setAttribute('aria-label', 'Enlarge: ' + img.alt);
-    stage.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        stage.click();
-      }
-    });
-    stage.addEventListener('click', () => {
-      lastStage = stage;
-      $('#fullFigure').href = lbImg.src = img.dataset.src || img.src;
-      lbImg.alt = img.alt;
-      lbImg.style.clipPath = img.style.clipPath;
-      lbCap.textContent = stage.dataset.caption || img.alt;
-      lb.classList.add('is-open');
-      coco.inert = true;
-      lbClose.focus({ preventScroll: true });
-    });
-  });
-  lb.addEventListener('click', e => { if (e.target === lb || e.target === lbClose) closeLb(); });
-  lb.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeLb();
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      (document.activeElement === lbClose ? $('#fullFigure') : lbClose).focus();
-    }
   });
 })();

@@ -21,7 +21,7 @@
   } catch { /* Storage may be disabled. */ }
 </script>
 <link rel="icon" href="static/images/cowam-logo-dark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="static/css/style.css?v=8">
+<link rel="stylesheet" href="static/css/style.css?v=9">
 <link rel="stylesheet" href="static/css/framework.css?v=6">
 <script defer src="static/web-pet/mascot.js"></script>
 <noscript><style>[data-reveal]{opacity:1;transform:none}img[data-src]{display:none}</style></noscript>
@@ -116,8 +116,8 @@
       <div class="stat"><b>62.9<small>%</small></b><span>RoboTwin natural</span><em>151 / 240 · 0.4% harm · 8/8 tasks</em></div>
       <div class="stat"><b>73.8<small>%</small></b><span>2-Arm PiPER</span><em>640 trials · 5.0% VR vs. 15.0%</em></div>
       <div class="stat"><b>61.0<small>%</small></b><span>4-Arm PiPER</span><em>400 trials · +11.0 pp vs. Selective</em></div>
-      <div class="stat"><b>72.7<small>%</small></b><span>robosuite (#1)</span><em>vs. 4 recent methods · 22.0% ovr.</em></div>
-      <div class="stat"><b>3.28<small>ms</small></b><span>CPU selector latency</span><em>robosuite · 88 ms RGB-D selector on GPU</em></div>
+      <div class="stat"><b>75.6<small>%</small></b><span>robosuite controlled</span><em>340 / 450 · 64 more successes than Rank</em></div>
+      <div class="stat"><b>88<small>ms</small></b><span>RGB-D selector</span><em>Per decision · RTX 5880 Ada</em></div>
     </div>
   </div>
 </section>
@@ -126,7 +126,7 @@
 <section id="abstract" class="section">
   <div class="wrap">
     <h2 data-reveal>Abstract</h2>
-    <p class="abstract" data-reveal>World Action Models (WAMs) augment robot policies with action-conditioned predicted futures, but a plausible future alone does not justify changing the joint action that a multi-arm policy would execute. We present <b>CoWAM</b>, a selective intervention layer that expresses synchronization, role compatibility, and collision convergence as <em>coordination contracts</em>. Each contract combines typed admissibility checks with event-conditioned verification and calibrated intervention gates. CoWAM preserves the nominal action unless an alternative satisfies every active obligation and provides a clear, low-risk improvement; when the nominal action is also inadmissible, it invokes a predefined abstention fallback. In fixed-pool audits, selectors choose from identical candidates before outcomes are revealed. Closed-loop comparisons pair episodes by task and initial seed. Across eight simulated bimanual tasks, CoWAM improves coordination-valid selection by 16.7 percentage points over contracts alone and raises closed-loop success by 9.6 points over the strongest selective baseline, with harmful interventions below 1%. It also attains the highest closed-loop success against four recent verification and guidance methods, outperforms Selective Control by 11.9 and 11.0 points on dual- and four-arm physical tasks (1,040 trials), and reduces non-beneficial overrides under delay in three- and four-arm simulation. These results establish coordination contracts as an effective interface for conservative policy intervention with predicted futures.</p>
+    <p class="abstract" data-reveal>World Action Models (WAMs) augment robot policies with action-conditioned predicted futures, but a plausible future alone does not justify changing the joint action that a multi-arm policy would execute. We present <b>CoWAM</b>, a coordination framework for robot teams that expresses synchronization, role compatibility, and collision convergence as <em>coordination contracts</em>. Each contract specifies mandatory checks for the current task phase. A learned event-conditioned verifier evaluates each joint action and its predicted future. CoWAM preserves the nominal action unless an alternative satisfies every active obligation and provides sufficient improvement under ensemble-based risk and utility bounds; when the nominal action is also inadmissible, it invokes a predefined abstention fallback. In fixed-pool comparisons, all selectors commit before outcome labeling, separating selection from proposal quality. Across eight simulated bimanual tasks, CoWAM improves coordination-valid selection by 16.7 percentage points over contracts alone and raises closed-loop success by 9.6 points over the strongest selective baseline, with one harmful intervention in 240 episodes. In 450 controlled robosuite episodes, CoWAM raises success from 61.3% to 75.6% over direct ranking with the same verifier. It outperforms Selective Control by 11.9 and 11.0 points on dual- and four-arm physical tasks and reduces non-beneficial overrides under delay in three- and four-arm simulation. These results establish coordination contracts as an effective interface for conservative policy intervention with predicted futures.</p>
   </div>
 </section>
 
@@ -180,13 +180,13 @@
     <div class="head" data-reveal>
       <h2><span class="section-number">02 ·</span> Coordination Audit &amp; Natural Closed-Loop</h2>
       <p class="section-subtitle">Higher success across all eight RoboTwin tasks.</p>
-      <p class="lead">In the intervention audit, every selector chooses from the same frozen candidate pool before outcomes are revealed. Across 150 event-stress opportunities and 240 paired natural RoboTwin 2.0 episodes, CoWAM wins on every single task while cutting inter-arm collision by 66.7%, role conflict by 75.0%, and asynchronous release by 71.4%.</p>
+      <p class="lead">In the fixed-pool audit, CoWAM selects a coordination-valid action on 140 of 150 opportunities and makes one harmful change on 180 matched negatives. In natural closed-loop execution, it completes 23 more episodes than Selective Control, with gains on all eight RoboTwin tasks.</p>
     </div>
 
     <div class="grid2">
       <div class="card" data-reveal>
         <div class="card-h"><h3>Event-level audit</h3><span class="pill">93.3% valid · 2.8% false</span></div>
-        <div class="legend"><span><i class="k ours"></i>Valid selection ↑ (n=150)</span><span><i class="k fc"></i>False override ↓ (n=180)</span></div>
+        <div class="legend"><span><i class="k sel"></i>Baseline valid ↑ (150)</span><span><i class="k ours"></i>CoWAM valid ↑ (150)</span><span><i class="k fc"></i>False ↓ (180)</span></div>
         <div class="chart" id="chartEvent"></div>
       </div>
       <div class="card" data-reveal>
@@ -257,31 +257,40 @@
     <div class="head" data-reveal>
       <h2><span class="section-number">04 ·</span> Recent Baselines &amp; Multi-Arm Scaling</h2>
       <p class="section-subtitle">From bimanual control to four-arm teams.</p>
-      <p class="lead">On multimodal dual-arm robosuite tasks (150 paired episodes/method), CoWAM ranks first overall at <b>72.7%</b> while cutting both harmful episodes and override rate fourfold relative to PPGuide. On three- and four-arm RoboFactory with action delay, CoWAM’s structured-state controller reduces non-beneficial overrides from 66 to 37 (−43.9%).</p>
+      <p class="lead">With the same verifier and ranking score, CoWAM completes <b>340 of 450</b> controlled robosuite episodes, compared with 276 for direct ranking. It changes the nominal action on 21.7% of replans, versus 86.0% for Rank. In RoboFactory, CoWAM cuts non-beneficial overrides from <b>66 to 37</b> over 160 decisions when one arm is delayed by two control steps.</p>
     </div>
 
     <div class="grid2">
       <div class="card" data-reveal>
-        <div class="card-h"><h3>Closed-loop comparison on robosuite</h3><span class="pill">72.7% overall · 22.0% ovr.</span></div>
-        <div class="legend"><span><i class="k fc"></i>Policy Top-1</span><span><i class="k rgbd"></i>WAV</span><span><i class="k con"></i>FWM</span><span><i class="k oracle"></i>FIDeL</span><span><i class="k sel"></i>PPGuide</span><span><i class="k ours"></i>CoWAM</span></div>
+        <div class="card-h"><h3>Closed-loop comparison on robosuite</h3><span class="pill">75.6% overall · 21.7% override</span></div>
+        <div class="legend"><span>Success (%) · 150 paired episodes per task</span></div>
         <div class="chart" id="chartRobosuite"></div>
       </div>
       <div class="card" data-reveal>
-        <div class="card-h"><h3>Candidate-pool scaling (K = 4 → 32)</h3><span class="pill">95.0% rescue · 6.3% false</span></div>
-        <div class="legend"><span><i class="k ours"></i>CoWAM rescue ↑</span><span><i class="k sel dotted"></i>Future-Consensus false ↓</span><span><i class="k con dotted"></i>CoWAM false ↓</span></div>
+        <div class="card-h"><h3>RoboTwin candidate pools (K = 4 → 32)</h3><span class="pill">95.0% rescue · 6.3% false</span></div>
+        <div class="legend"><span><i class="k ours"></i>CoWAM rescue ↑</span><span><i class="k sel dotted"></i>Future-Consensus false ↓</span><span><i class="k ours dotted"></i>CoWAM false ↓</span></div>
         <div class="chart" id="chartScaling"></div>
       </div>
     </div>
 
     <div class="tab-group mt" data-reveal>
       <div class="tabs" role="tablist">
-        <button class="tab is-on" data-tab="robosuite" role="tab" aria-selected="true">robosuite Closed-Loop (Table 7)</button>
-        <button class="tab" data-tab="robofactory" role="tab" aria-selected="false">3- &amp; 4-Arm RoboFactory (Table 6)</button>
-        <button class="tab" data-tab="proposer" role="tab" aria-selected="false">Cross-Proposer Transfer (Table 5b)</button>
+        <button class="tab is-on" data-tab="robosuite" role="tab" aria-selected="true">External Methods</button>
+        <button class="tab" data-tab="controls" role="tab" aria-selected="false">Matched Controls</button>
+        <button class="tab" data-tab="nested" role="tab" aria-selected="false">Nested Pools</button>
+        <button class="tab" data-tab="robofactory" role="tab" aria-selected="false">RoboFactory</button>
+        <button class="tab" data-tab="proposer" role="tab" aria-selected="false">Proposer Transfer</button>
       </div>
       <div class="card">
         <div class="tabpane is-on" data-pane="robosuite"><div class="table-wrap" id="tblRobosuite"></div></div>
-        <div class="tabpane" data-pane="robofactory"><div class="table-wrap" id="tblRoboFactory"></div></div>
+        <div class="tabpane" data-pane="controls"><div class="table-wrap" id="tblControls"></div></div>
+        <div class="tabpane" data-pane="nested"><div class="table-wrap" id="tblNested"></div></div>
+        <div class="tabpane" data-pane="robofactory">
+          <h3>Non-beneficial overrides by task</h3>
+          <div class="table-wrap" id="tblRoboFactory"></div>
+          <h3 class="mt">Six-step progress on fixed pools</h3>
+          <div class="table-wrap" id="tblFactoryScores"></div>
+        </div>
         <div class="tabpane" data-pane="proposer"><div class="table-wrap" id="tblProposer"></div></div>
       </div>
     </div>
@@ -293,8 +302,8 @@
   <div class="wrap">
     <div class="head" data-reveal>
       <h2><span class="section-number">05 ·</span> Ablations &amp; Sensitivity</h2>
-      <p class="section-subtitle">What keeps false interventions low?</p>
-      <p class="lead">Shuffling predicted futures across candidates drops AUPRC from <b>0.92</b> to <b>0.63</b>, while removing uncertainty bounds or baseline preservation triggers sharp spikes in false interventions (2.8% → 14.4% and 28.9%). Across the 0.75× to 1.25× sweep of risk, utility, and intervention thresholds, valid selection remains above every deployable baseline.</p>
+      <p class="section-subtitle">The role of evidence and intervention thresholds.</p>
+      <p class="lead">Shuffling predicted futures across candidates drops AUPRC from <b>0.92</b> to <b>0.63</b>, while removing uncertainty bounds or baseline preservation triggers sharp spikes in false interventions (2.8% → 14.4% and 28.9%). On a separate robosuite test with 16,376 valid–invalid pairs, shifting each forecast to the next action drops correct ordering from <b>97.1% to 58.9%</b> (95% CI for the drop: 36.9–39.4 points). A classifier trained on state and action scores 97.6%.</p>
     </div>
 
     <div class="cw explorer" id="thrExplorer" data-reveal role="group" aria-labelledby="thrTitle">
@@ -326,67 +335,23 @@
   <div class="wrap">
     <div class="head" data-reveal>
       <h2><span class="section-number">06 ·</span> Qualitative Cases</h2>
-      <p class="section-subtitle">When a different joint action helps.</p>
-      <p class="lead">Selected multi-camera and multi-arm figures directly from the paper. Click any figure to inspect at full resolution.</p>
+      <p class="section-subtitle">Coordination in motion.</p>
     </div>
-
-    <h3 class="demo-h" data-reveal>Same-pool bimanual coordination rescue · RoboTwin 2.0</h3>
-    <p class="demo-p" data-reveal>From the identical restored state and candidate pool, Future-Consensus selects an asynchronous action that fails the task, while CoWAM verifies the active contract and selects a synchronized alternative.</p>
-    <div class="vgrid g1">
-      <figure class="fig-card" data-reveal>
-        <div class="fig-stage light" data-zoom data-caption="Figure 5 · Lift Pot: CoWAM coordination success. From the same restored state and candidate pool, Future-Consensus fails while CoWAM selects a coordination-valid alternative across front, head, and wrist views.">
-          <img src="static/images/fig_lift_pot.jpg" alt="Lift Pot multi-camera rescue comparing Future-Consensus and CoWAM" loading="lazy">
-          <span class="zoom-hint">Click to zoom</span>
-        </div>
-        <figcaption>
-          <span><b>Figure 5 · Lift Pot: CoWAM coordination success.</b> Front, head, and left/right wrist views contrast a Future-Consensus failure with CoWAM’s synchronized selection from the same pool.</span>
-          <span class="src sim">Simulation · Multi-Camera</span>
-        </figcaption>
-      </figure>
-    </div>
-
-    <h3 class="demo-h" data-reveal>Multi-arm &amp; multimodal closed-loop rollouts · RoboFactory &amp; robosuite</h3>
-    <div class="vgrid g2">
-      <figure class="fig-card" data-reveal>
-        <div class="fig-stage light" data-zoom data-caption="Figure 7 · CoWAM executions in 4-arm RoboFactory TakePhoto (top) and 2-arm robosuite SyncCarry (bottom) from start to midpoint to endpoint.">
-          <img src="static/images/fig_main_cases.jpg" alt="RoboFactory TakePhoto and robosuite SyncCarry rollouts" loading="lazy">
-          <span class="zoom-hint">Click to zoom</span>
-        </div>
-        <figcaption>
-          <span><b>Figure 7 · RoboFactory (4-arm) &amp; robosuite (2-arm).</b> Start, midpoint, and endpoint frames of CoWAM executions on <em>TakePhoto</em> and <em>SyncCarry</em>.</span>
-          <span class="src sim">4-Arm &amp; 2-Arm Sim</span>
-        </figcaption>
-      </figure>
-      <figure class="fig-card" data-reveal>
-        <div class="fig-stage light" data-zoom data-caption="Figure S6 · Closed-loop multimodal bimanual coordination in robosuite (MuJoCo): SyncLift, SyncCarry, and AlignedInsert.">
-          <img src="static/images/fig_robosuite_cases.jpg" alt="robosuite SyncLift, SyncCarry, and AlignedInsert rollouts" loading="lazy">
-          <span class="zoom-hint">Click to zoom</span>
-        </div>
-        <figcaption>
-          <span><b>Figure S6 · robosuite multimodal benchmark.</b> Successful closed-loop trajectories across <em>SyncLift</em>, <em>SyncCarry</em>, and <em>AlignedInsert</em>.</span>
-          <span class="src sim">MuJoCo · 3 Tasks</span>
-        </figcaption>
-      </figure>
-      <figure class="fig-card" data-reveal>
-        <div class="fig-stage light" data-zoom data-caption="Figure S7 · Three-arm CameraAlignment in RoboFactory: six consecutive views following the joint action selected by CoWAM until both camera and target clear the lift threshold.">
-          <img src="static/images/fig_three_arm_case.jpg" alt="Three-arm CameraAlignment sequence in RoboFactory" loading="lazy">
-          <span class="zoom-hint">Click to zoom</span>
-        </div>
-        <figcaption>
-          <span><b>Figure S7 · Three-arm CameraAlignment (RoboFactory).</b> Six consecutive views following CoWAM’s joint selection to task completion.</span>
-          <span class="src sim">Simulation · 3 Arms</span>
-        </figcaption>
-      </figure>
-      <figure class="fig-card" data-reveal>
-        <div class="fig-stage light" data-zoom data-caption="Figure 1 · Coordination-rich task structures spanning cross-arm transfer, dual placement, and long-horizon drawer insertion across four execution stages.">
-          <img src="static/images/fig_task_structures.jpg" alt="Coordination-rich task structures across four execution stages" loading="lazy">
-          <span class="zoom-hint">Click to zoom</span>
-        </div>
-        <figcaption>
-          <span><b>Figure 1 · Coordination-rich task structures.</b> Cross-arm transfer, dual placement, and drawer insertion from initial approach through coordinated outcome.</span>
-          <span class="src arch">Task Structures</span>
-        </figcaption>
-      </figure>
+    <div class="reels" data-reveal>
+      <div class="reel-tabs" role="group" aria-label="Benchmark"></div>
+      <div class="reel-body">
+        <div class="reel-list" role="group" aria-label="Task and comparison"></div>
+        <select class="reel-picker" aria-label="Task and comparison"></select>
+        <figure class="reel-view">
+          <div class="reel-labels"></div>
+          <video controls muted playsinline preload="none" aria-describedby="reel-caption"></video>
+          <figcaption id="reel-caption" aria-live="polite">
+            <div class="reel-heading"><h3></h3><span></span></div>
+            <p></p>
+            <small></small>
+          </figcaption>
+        </figure>
+      </div>
     </div>
   </div>
 </section>
@@ -415,17 +380,10 @@
   </div>
 </footer>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure">
-  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close">&times;</button>
-  <div class="lightbox-inner">
-    <a id="fullFigure" target="_blank" rel="noopener" aria-label="Open full-resolution figure in new tab"><img id="lightboxImg" alt=""></a>
-    <p class="lightbox-cap" id="lightboxCap"></p>
-  </div>
-</div>
-
 <script src="static/js/config.js"></script>
-<script src="static/js/data.js?v=5"></script>
-<script src="static/js/main.js?v=6"></script>
+<script src="static/js/data.js?v=6"></script>
+<script src="static/js/main.js?v=7"></script>
+<script src="static/js/cases.js"></script>
 <script src="static/js/physical.js?v=2"></script>
 <script src="static/js/framework.js?v=6"></script>
 </body>

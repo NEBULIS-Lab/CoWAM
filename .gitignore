@@ -40,5 +40,6 @@ configs/system/local.yaml
 *.npz
 *.npy
 *.mp4
+!docs/static/video/*.mp4
 *.webm
 *.avi

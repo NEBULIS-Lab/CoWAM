@@ -1,4 +1,14 @@
-// All quantitative metrics below are copied verbatim from the CoWAM manuscript.
+// Table 7. Each row is shared by the chart and the external comparison table.
+const controlledResults = [
+  // Method, reference, color, Lift, Carry, Insert, overall, violation, harm, override
+  ['Policy Top-1', '', 'fc', 40.0, 24.0, 24.0, 29.3, 69.3, 0.0, 0.0],
+  ['WAV', 'Liu et al., NeurIPS 2026', 'rgbd', 0.0, 0.0, 0.7, 0.2, 74.7, 29.1, 94.4],
+  ['FWM', 'An et al., NeurIPS 2026', 'con', 84.0, 68.0, 32.7, 61.6, 37.1, 9.8, 86.2],
+  ['FIDeL', 'Rolland et al., ICRA 2026', 'sel', 86.0, 71.3, 48.0, 68.4, 27.8, 6.2, 47.5],
+  ['V-GPS', 'Nakamoto et al., CoRL 2024', 'oracle', 64.0, 34.7, 38.7, 45.8, 41.3, 13.3, 87.9],
+  ['RoboMonkey', 'Kwok et al., CoRL 2025', 'con', 64.7, 61.3, 31.3, 52.4, 42.9, 12.2, 88.9],
+  ['CoWAM', '', 'ours', 85.3, 84.0, 57.3, 75.6, 22.7, 1.3, 21.7]
+];
 window.COWAM_DATA = {
   // Table 1: Coordination-valid intervention (150 positive opportunities, 180 matched negatives)
   eventChart: {
@@ -95,34 +105,39 @@ window.COWAM_DATA = {
     note: 'All four selectors use the same frozen π₀.₅ proposer and action-conditioned UniWAM. Each decision pairs eight joint actions with forecasts from the current observation. Success (SR) and coordination violation (VR) are counted separately per episode.'
   },
 
-  // Table 7: Closed-loop comparison with recent methods on robosuite (150 paired episodes/method)
   robosuiteChart: {
     tasks: ['SyncLift', 'SyncCarry', 'AlignedInsert', 'Overall'],
-    series: [
-      { name: 'Policy Top-1', key: 'fc', values: [36.0, 16.0, 18.0, 23.3], viol: 76.0, harm: 0.0, ovr: 0.0 },
-      { name: 'WAV', key: 'rgbd', values: [54.0, 2.0, 2.0, 19.3], viol: 61.3, harm: 16.0, ovr: 84.8 },
-      { name: 'FWM', key: 'con', values: [66.0, 48.0, 34.0, 49.3], viol: 47.3, harm: 12.0, ovr: 87.2 },
-      { name: 'FIDeL', key: 'oracle', values: [54.0, 60.0, 40.0, 51.3], viol: 44.0, harm: 3.3, ovr: 41.1 },
-      { name: 'PPGuide', key: 'sel', values: [86.0, 60.0, 46.0, 64.0], viol: 34.0, harm: 5.3, ovr: 87.9 },
-      { name: 'CoWAM (Ours)', key: 'ours', values: [82.0, 82.0, 54.0, 72.7], viol: 27.3, harm: 1.3, ovr: 22.0 }
-    ]
+    series: controlledResults.map(([name, , key, lift, carry, insert, all, viol, harm, ovr]) =>
+      ({name, key, values: [lift, carry, insert, all], viol, harm, ovr}))
   },
   robosuiteTable: {
     cols: ['Method', 'Lift (%)', 'Carry (%)', 'Insert (%)', 'Overall ↑', 'Viol. ↓', 'Harm ↓', 'Override ↓'],
     better: [null, 'max', 'max', 'max', 'max', 'min', 'min', 'min'],
     digits: [null, 1, 1, 1, 1, 1, 1, 1],
+    rows: controlledResults.map(([name, ref, key, ...metrics]) =>
+      [ref ? name + ' (' + ref + ')' : name, ...metrics, key === 'ours' ? 'ours' : '']),
+    note: 'Table 7 · State-based adaptations, 150 held-out seeds per task. Violation and harm are episode rates; override is measured per replan. CoWAM completes 32 more episodes than FIDeL (paired gain 7.1 pp, 95% CI 2.4–11.6).'
+  },
+  controls: {
+    cols: ['Method', 'Lift', 'Carry', 'Insert', 'Viol. ↓', 'Harm ↓', 'Override ↓', 'Controlled ↑', 'Mixed CVAE ↑', 'Clean CVAE ↑'],
+    digits: [null, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    better: [null, 'max', 'max', 'max', 'min', 'min', 'min', 'max', 'max', 'max'],
     rows: [
-      ['Policy Top-1', 36.0, 16.0, 18.0, 23.3, 76.0, 0.0, 0.0],
-      ['WAV (Liu et al.)', 54.0, 2.0, 2.0, 19.3, 61.3, 16.0, 84.8],
-      ['FWM (An et al.)', 66.0, 48.0, 34.0, 49.3, 47.3, 12.0, 87.2],
-      ['FIDeL (Rolland et al.)', 54.0, 60.0, 40.0, 51.3, 44.0, 3.3, 41.1],
-      ['PPGuide (Wang et al.)', 86.0, 60.0, 46.0, 64.0, 34.0, 5.3, 87.9],
-      ['CoWAM (Ours)', 82.0, 82.0, 54.0, 72.7, 27.3, 1.3, 22.0, 'ours']
+      ['Policy Top-1', 40, 24, 24, 69.3, 0, 0, 29.3, 61.1, 89.8],
+      ['Rank', 81.3, 67.3, 35.3, 36.9, 8.7, 86, 61.3, 86, 95.6],
+      ['Learned-only risk', 84.7, 83.3, 57.3, 23.1, 1.3, 21.5, 75.1, '', ''],
+      ['Scalar+Gate', 89.3, 78.7, 58.7, 23.3, 1.8, 23.7, 75.6, 83.6, 87.1],
+      ['CoWAM', 85.3, 84, 57.3, 22.7, 1.3, 21.7, 75.6, 88.9, 94.2, 'ours']
     ],
-    note: '50 unseen test seeds per task (150 paired closed-loop episodes/method) on multimodal bimanual robosuite (MuJoCo) tasks with identical frozen proposer (K = 8) and 3-member WAM. CoWAM runs at 3.28 ms/decision on CPU and cuts harm and override rate fourfold vs. PPGuide.'
+    note: 'Table S16 · Percentages. Lift through Override use controlled proposals. The final three columns show completion on the same 450 task–seed pairs per protocol. Rank uses the same verifier as CoWAM. Dashes indicate untested combinations.'
+  },
+  nestedPools: {
+    cols: ['Pool size', 'Opportunities', 'Rank rescues', 'CoWAM rescues', 'Rank changes', 'CoWAM changes'],
+    rows: [[4, 71, 71, 66, 96, 11], [8, 72, 72, 66, 142, 11], [16, 73, 72, 66, 150, 11], [32, 75, 73, 67, 157, 11]],
+    note: 'Table S20 · Nested robosuite pools reuse 240 states, 80 per task. Changes count replacements of the 158 valid nominal motions. The separate RoboTwin sweep above uses 80 states in total.'
   },
 
-  // Table 5a: Candidate-count scaling (80 independent states per K)
+  // Table 5a: RoboTwin prefix evaluation, same 80 states at every K.
   scalingChart: {
     k: ['K = 4', 'K = 8', 'K = 16', 'K = 32'],
     opp: [28, 32, 36, 40],
@@ -142,7 +157,21 @@ window.COWAM_DATA = {
       ['TakePhoto (4 arms)', 0, 24, 19, 0.2676, 0.2604],
       ['TakePhoto (4 arms)', 2, 27, 13, 0.1932, 0.1947, 'ours']
     ],
-    note: 'Same unchanged conjunctive gate with a role-aware state adapter fitted in 23 s on CPU. Under 2-step single-arm delay, CoWAM cuts non-beneficial overrides from 66 to 37 across 160 decisions (−43.9%) while improving mean 6-step progress on both tasks.'
+    note: 'Table 6 · Each condition uses 80 shared pools. Under 2-step single-arm delay, CoWAM cuts non-beneficial overrides from 66 to 37 across 160 decisions (−43.9%) while improving mean 6-step progress on both tasks.'
+  },
+
+  factoryScores: {
+    cols: ['Scoring rule', 'Standard ↑', 'Delayed ↑', 'Overall ↑', 'Overrides', 'CoWAM gain [95% CI]'],
+    digits: [null, 4, 4, 4, null, null],
+    better: [null, 'max', 'max', 'max', null, null],
+    rows: [
+      ['Nominal policy', 0.1275, 0.1482, 0.1378, '0/320', '+0.1284 [0.0939, 0.1645]'],
+      ['WAV', 0.1274, 0.1302, 0.1288, '317/320', '+0.1374 [0.1021, 0.1726]'],
+      ['FWM prototype', 0.1289, 0.1312, 0.1300, '314/320', '+0.1362 [0.1017, 0.1702]'],
+      ['FIDeL', 0.1296, 0.1642, 0.1469, '23/320', '+0.1193 [0.0853, 0.1551]'],
+      ['CoWAM', 0.2843, 0.2481, 0.2662, '238/320', '', 'ours']
+    ],
+    note: 'Table S17 · Mean progress over six steps, 160 decisions per condition. Here overrides count all changes. Paired gains use 320 decisions, with bootstrap intervals over 80 sources.'
   },
 
   // Table 5b: Cross-proposer transfer (120 paired pools per regime, identical frozen verifier & thresholds)
@@ -154,7 +183,7 @@ window.COWAM_DATA = {
       ['LeWorldModel', '60/120 (50.0%)', '75/120 (62.5%)', '+12.5 pp', '7/120', '1/120', 'ours'],
       ['Mixed pool', '70/120 (58.3%)', '85/120 (70.8%)', '+12.5 pp', '6/120', '1/120', 'ours']
     ],
-    note: 'All three proposer families reuse the exact same frozen verifier ensemble and validation-selected gate thresholds without per-proposer retraining.'
+    note: 'Table 5b · Each proposal regime uses 120 paired pools and shares the frozen verifier ensemble and gate thresholds.'
   },
 
   // Table S12: Joint threshold sensitivity explorer
